@@ -1,6 +1,7 @@
 """LangGraph StateGraph for the Talent Market Scout Agent."""
 
 import statistics
+import time
 from typing import Any
 from langchain_core.messages import HumanMessage, SystemMessage
 from langgraph.checkpoint.memory import MemorySaver
@@ -24,26 +25,47 @@ MIN_POSTINGS_THRESHOLD = 10
 MAX_RETRIES = 2
 
 
-def _structured_call(schema: type, system_prompt: str, user_prompt: str) -> Any:
+def _structured_call(
+    schema: type, system_prompt: str, user_prompt: str, task_name: str = "structured_call"
+) -> Any:
     """Invoke LLM with structured output and a single retry on malformed output."""
     llm = get_llm(temperature=0.1)
     structured_llm = llm.with_structured_output(schema)
     messages = [SystemMessage(content=system_prompt), HumanMessage(content=user_prompt)]
+    t0 = time.perf_counter()
+    retries = 0
+    status = "PASSED"
     try:
-        return structured_llm.invoke(messages)
+        res = structured_llm.invoke(messages)
     except Exception:
-        # Retry once with slightly lower temperature
+        retries = 1
         retry_llm = get_llm(temperature=0.0).with_structured_output(schema)
-        return retry_llm.invoke(messages)
+        res = retry_llm.invoke(messages)
+    elapsed_ms = round((time.perf_counter() - t0) * 1000)
+    _PROMPT_TELEMETRY.append(
+        {
+            "prompt": task_name,
+            "schema": schema.__name__,
+            "validation": status,
+            "retries": retries,
+            "latency_ms": elapsed_ms,
+        }
+    )
+    return res
+
+
+_PROMPT_TELEMETRY: list[dict[str, Any]] = []
 
 
 def intake_node(state: AgentState) -> dict[str, Any]:
     """Step 1: Parse raw hiring request into a typed HiringRequest."""
+    _PROMPT_TELEMETRY.clear()
     req = _structured_call(
         HiringRequest,
         "Extract the structured hiring request from the user's input. "
         "If location or role is vague, preserve it as-is so the clarity check can catch it.",
         f"Hiring request: {state['raw_request']}",
+        task_name="intake_v1",
     )
     return {
         "hiring_request": req,
@@ -51,6 +73,7 @@ def intake_node(state: AgentState) -> dict[str, Any]:
         "search_retries": 0,
         "api_warnings": [],
         "batch_analyses": [],
+        "prompt_logs": [],
     }
 
 
@@ -330,7 +353,9 @@ def write_brief_node(state: AgentState) -> dict[str, Any]:
     )
 
     md = brief_to_markdown(brief, role=req.role, location=req.location)
-    return {"market_brief": brief, "markdown_brief": md}
+    logs = list(_PROMPT_TELEMETRY)
+    _PROMPT_TELEMETRY.clear()
+    return {"market_brief": brief, "markdown_brief": md, "prompt_logs": logs}
 
 
 def build_graph():

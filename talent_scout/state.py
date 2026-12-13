@@ -30,6 +30,9 @@ class AgentState(TypedDict):
     market_brief: Optional[MarketBrief]
     markdown_brief: Optional[str]
 
+    # Prompt Evaluation Lab telemetry
+    prompt_logs: Annotated[list[dict[str, Any]], operator.add]
+
 
 class BatchState(TypedDict):
     """State passed to each parallel batch analysis worker via Send()."""
