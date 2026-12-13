@@ -219,6 +219,32 @@ elif result and result.get("market_brief"):
                 for a in brief.run_notes.assumptions:
                     st.markdown(f"- {a}")
 
+    # Module 6: Evidence Explorer (raw postings table)
+    postings = result.get("postings", [])
+    if postings:
+        with st.expander(f"🔎 Evidence Explorer ({len(postings)} raw postings)", expanded=False):
+            import pandas as pd
+
+            df = pd.DataFrame(
+                [
+                    {
+                        "Title": p.get("title", ""),
+                        "Company": p.get("company", ""),
+                        "Location": p.get("location", ""),
+                        "Salary Min": p.get("salary_min"),
+                        "Salary Max": p.get("salary_max"),
+                        "Source": p.get("source", ""),
+                        "URL": p.get("url", ""),
+                    }
+                    for p in postings
+                ]
+            )
+            st.dataframe(
+                df,
+                use_container_width=True,
+                column_config={"URL": st.column_config.LinkColumn("Posting Link")},
+            )
+
     st.divider()
     d1, d2 = st.columns(2)
     with d1:
