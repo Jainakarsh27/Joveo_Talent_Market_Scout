@@ -36,29 +36,50 @@ st.markdown(
     }
     .block-container {
         padding-top: 1.5rem !important;
-        padding-bottom: 2.5rem !important;
-        max-width: 1220px;
+        padding-bottom: 3rem !important;
+        max-width: 1240px;
     }
-    /* Sidebar styling */
     section[data-testid="stSidebar"] {
         background-color: #0B1120 !important;
-        border-right: 1px solid #202D49;
+        border-right: 1px solid #1E2942;
     }
-    /* Hero / Header Card */
+    /* Primary & Secondary Buttons */
+    .stButton > button[kind="primary"] {
+        background: linear-gradient(135deg, #7667E8 0%, #5B4AD1 100%) !important;
+        border: 1px solid #8B7FF0 !important;
+        border-radius: 10px !important;
+        font-weight: 600 !important;
+        transition: all 0.2s ease !important;
+    }
+    .stButton > button[kind="primary"]:hover {
+        box-shadow: 0 4px 18px rgba(118, 103, 232, 0.45) !important;
+        transform: translateY(-1px);
+    }
+    .stButton > button[kind="secondary"] {
+        background-color: #161F38 !important;
+        border: 1px solid #2A385C !important;
+        border-radius: 10px !important;
+        color: #E2E8F0 !important;
+        transition: all 0.2s ease !important;
+    }
+    .stButton > button[kind="secondary"]:hover {
+        border-color: #7667E8 !important;
+        color: #FFFFFF !important;
+    }
+    /* Hero Banner */
     .ts-hero {
-        background: linear-gradient(135deg, #161F38 0%, #202D49 65%, #272559 100%);
-        border: 1px solid #2F3E66;
+        background: radial-gradient(circle at top right, rgba(118, 103, 232, 0.22), transparent 45%),
+                    linear-gradient(135deg, #131C33 0%, #1C2744 65%, #222352 100%);
+        border: 1px solid #2C3B63;
         border-radius: 16px;
         padding: 1.75rem 2rem;
         margin-bottom: 1.5rem;
-        position: relative;
-        overflow: hidden;
     }
     .ts-hero-top {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 0.75rem;
+        margin-bottom: 0.7rem;
     }
     .ts-eyebrow {
         font-size: 0.72rem;
@@ -68,20 +89,30 @@ st.markdown(
         color: #94A3B8;
     }
     .ts-status-pill {
-        background: rgba(53, 201, 187, 0.14);
-        border: 1px solid rgba(53, 201, 187, 0.4);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        background: rgba(53, 201, 187, 0.12);
+        border: 1px solid rgba(53, 201, 187, 0.35);
         color: #35C9BB;
         font-size: 0.75rem;
         font-weight: 600;
         padding: 0.25rem 0.75rem;
         border-radius: 999px;
     }
+    .ts-pulse {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #35C9BB;
+        box-shadow: 0 0 8px #35C9BB;
+    }
     .ts-hero h1 {
         margin: 0;
-        font-size: 1.95rem;
+        font-size: 2rem;
         font-weight: 700;
         color: #F8FAFC;
-        letter-spacing: -0.02em;
+        letter-spacing: -0.025em;
     }
     .ts-hero p {
         margin: 0.4rem 0 0 0;
@@ -94,6 +125,7 @@ st.markdown(
         border: 1px solid #263354;
         border-radius: 12px;
         padding: 1.1rem 1.25rem;
+        min-height: 112px;
         transition: border-color 0.2s ease, transform 0.2s ease;
     }
     .ts-kpi:hover {
@@ -101,7 +133,7 @@ st.markdown(
         transform: translateY(-2px);
     }
     .ts-kpi-label {
-        font-size: 0.74rem;
+        font-size: 0.72rem;
         font-weight: 600;
         text-transform: uppercase;
         letter-spacing: 0.06em;
@@ -109,14 +141,35 @@ st.markdown(
         margin-bottom: 0.35rem;
     }
     .ts-kpi-value {
-        font-size: 1.55rem;
+        font-size: 1.5rem;
         font-weight: 700;
         color: #F8FAFC;
+        line-height: 1.2;
     }
     .ts-kpi-sub {
         font-size: 0.78rem;
         color: #35C9BB;
-        margin-top: 0.2rem;
+        margin-top: 0.3rem;
+    }
+    /* Run Summary Card */
+    .ts-run-card {
+        background: #161F38;
+        border: 1px solid #263354;
+        border-radius: 12px;
+        padding: 1rem 1.2rem;
+        margin-bottom: 0.65rem;
+        transition: border-color 0.2s ease;
+    }
+    .ts-run-card:hover { border-color: #7667E8; }
+    .ts-run-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #F8FAFC;
+    }
+    .ts-run-meta {
+        font-size: 0.83rem;
+        color: #94A3B8;
+        margin-top: 0.25rem;
     }
     /* Execution Stepper */
     .ts-step {
@@ -126,7 +179,7 @@ st.markdown(
         background: #161F38;
         border: 1px solid #263354;
         border-radius: 10px;
-        padding: 0.7rem 1rem;
+        padding: 0.72rem 1rem;
         margin-bottom: 0.5rem;
     }
     .ts-step-num {
@@ -135,16 +188,8 @@ st.markdown(
         margin-right: 0.75rem;
         font-size: 0.88rem;
     }
-    .ts-step-title {
-        color: #E2E8F0;
-        font-size: 0.9rem;
-        font-weight: 500;
-    }
-    .ts-step-done {
-        color: #35C9BB;
-        font-size: 0.8rem;
-        font-weight: 600;
-    }
+    .ts-step-title { color: #E2E8F0; font-size: 0.9rem; font-weight: 500; }
+    .ts-step-done { color: #35C9BB; font-size: 0.78rem; font-weight: 600; }
     /* Outlook Banner */
     .ts-outlook {
         padding: 1.05rem 1.3rem;
@@ -214,6 +259,36 @@ def _load_sample_briefs() -> list[dict]:
     return loaded
 
 
+def _execute_scout(raw_query: str, run_label: str = "Live Run"):
+    st.session_state.thread_id = str(uuid.uuid4())
+    config = {"configurable": {"thread_id": st.session_state.thread_id}}
+    res = st.session_state.graph.invoke({"raw_request": raw_query}, config=config)
+    st.session_state.result = res
+    if res.get("market_brief"):
+        b = res["market_brief"]
+        st.session_state.history.append(
+            {
+                "Run": run_label,
+                "Role": b.recommendations.suggested_title,
+                "Postings": b.run_notes.postings_analysed,
+                "Salary Band": b.recommendations.salary_band,
+                "Outlook": b.hiring_outlook,
+                "brief": b,
+                "markdown": res.get("markdown_brief", ""),
+            }
+        )
+    return res
+
+
+PAGES = [
+    "📊 Intelligence Dashboard",
+    "🔍 Research Workspace",
+    "📈 Market Report",
+    "🔎 Evidence Explorer",
+    "🕸️ LangGraph Architecture",
+    "🧪 Prompt Evaluation Lab",
+]
+
 # Session state
 if "graph" not in st.session_state:
     st.session_state.graph = build_graph()
@@ -224,38 +299,26 @@ if "result" not in st.session_state:
 if "history" not in st.session_state:
     st.session_state.history = _load_sample_briefs()
 if "nav_page" not in st.session_state:
-    st.session_state.nav_page = "📊 Intelligence Dashboard"
+    st.session_state.nav_page = PAGES[0]
+if "selected_report_idx" not in st.session_state:
+    st.session_state.selected_report_idx = 0
 
 # Sidebar Navigation
 with st.sidebar:
     st.markdown("### 🎯 TALENTSIGNAL")
-    st.caption("AI Talent Market Intelligence")
+    st.caption("AI Talent Market Intelligence · Joveo")
     st.divider()
     page = st.radio(
         "Workspace",
-        [
-            "📊 Intelligence Dashboard",
-            "🔍 Research Workspace",
-            "📈 Market Report",
-            "🔎 Evidence Explorer",
-            "🕸️ LangGraph Architecture",
-            "🧪 Prompt Evaluation Lab",
-        ],
-        index=[
-            "📊 Intelligence Dashboard",
-            "🔍 Research Workspace",
-            "📈 Market Report",
-            "🔎 Evidence Explorer",
-            "🕸️ LangGraph Architecture",
-            "🧪 Prompt Evaluation Lab",
-        ].index(st.session_state.nav_page),
+        PAGES,
+        index=PAGES.index(st.session_state.nav_page),
         label_visibility="collapsed",
     )
     st.session_state.nav_page = page
     st.divider()
-    st.markdown("**Agent Engine:** `LangGraph StateGraph`")
-    st.markdown("**Status:** 🟢 Online")
-    st.markdown(f"**Tracked Runs:** {len(st.session_state.history)}")
+    st.markdown("**Engine:** `LangGraph StateGraph`")
+    st.markdown("**Jobs API:** `Adzuna + Fallback`")
+    st.markdown(f"**Tracked Runs:** `{len(st.session_state.history)}`")
 
 
 def _render_hero(eyebrow: str, title: str, subtitle: str, status: str = "Agent online"):
@@ -264,7 +327,7 @@ def _render_hero(eyebrow: str, title: str, subtitle: str, status: str = "Agent o
         <div class="ts-hero">
             <div class="ts-hero-top">
                 <span class="ts-eyebrow">{eyebrow}</span>
-                <span class="ts-status-pill">● {status}</span>
+                <span class="ts-status-pill"><span class="ts-pulse"></span> {status}</span>
             </div>
             <h1>{title}</h1>
             <p>{subtitle}</p>
@@ -275,7 +338,7 @@ def _render_hero(eyebrow: str, title: str, subtitle: str, status: str = "Agent o
 
 
 # ===========================================================================
-# PAGE 1: Intelligence Dashboard
+# PAGE 1: Intelligence Dashboard (Home Page)
 # ===========================================================================
 if page == "📊 Intelligence Dashboard":
     _render_hero(
@@ -283,6 +346,41 @@ if page == "📊 Intelligence Dashboard":
         "Know the market. Hire smarter.",
         "Autonomous, evidence-backed talent intelligence powered by LangGraph and live Adzuna job data.",
     )
+
+    # Quick-Start Bar on Home Page
+    st.markdown("#### Quick-Start Market Scout")
+    q_col, b_col = st.columns([4, 1])
+    with q_col:
+        home_query = st.text_input(
+            "Quick-start query",
+            placeholder="Try 'Data Analyst, Bangalore' or 'Engineer, Texas' (triggers HITL pause)...",
+            label_visibility="collapsed",
+        )
+    with b_col:
+        if st.button("🚀 Launch Scout", type="primary", use_container_width=True) and home_query.strip():
+            with st.spinner("Running LangGraph agent..."):
+                _execute_scout(home_query.strip())
+            st.session_state.nav_page = "🔍 Research Workspace"
+            st.rerun()
+
+    p1, p2, p3, _ = st.columns([1.4, 1.5, 1.7, 2])
+    if p1.button("Preset: Data Analyst, Bangalore", use_container_width=True):
+        with st.spinner("Running clear preset..."):
+            _execute_scout("Data Analyst, Bangalore", run_label="Preset (Clear)")
+        st.session_state.nav_page = "📈 Market Report"
+        st.rerun()
+    if p2.button("Preset: Engineer, Texas (HITL)", use_container_width=True):
+        with st.spinner("Running ambiguous preset..."):
+            _execute_scout("Engineer, Texas", run_label="Preset (HITL)")
+        st.session_state.nav_page = "🔍 Research Workspace"
+        st.rerun()
+    if p3.button("Preset: Python Developer, London", use_container_width=True):
+        with st.spinner("Running London preset..."):
+            _execute_scout("Python Developer, London", run_label="Preset (London)")
+        st.session_state.nav_page = "📈 Market Report"
+        st.rerun()
+
+    st.markdown("<br/>", unsafe_allow_html=True)
 
     total_runs = len(st.session_state.history)
     total_postings = sum(h["Postings"] for h in st.session_state.history)
@@ -293,7 +391,7 @@ if page == "📊 Intelligence Dashboard":
         st.markdown(
             f'<div class="ts-kpi"><div class="ts-kpi-label">Market Research Runs</div>'
             f'<div class="ts-kpi-value">{total_runs}</div>'
-            f'<div class="ts-kpi-sub">Verified sample + live runs</div></div>',
+            f'<div class="ts-kpi-sub">Sample + live runs</div></div>',
             unsafe_allow_html=True,
         )
     with k2:
@@ -323,25 +421,32 @@ if page == "📊 Intelligence Dashboard":
     with left:
         st.markdown("#### Recent Market Intelligence Reports")
         if st.session_state.history:
-            df_hist = pd.DataFrame(
-                [
-                    {
-                        "Run": h["Run"],
-                        "Role": h["Role"],
-                        "Postings": h["Postings"],
-                        "Salary Band": h["Salary Band"],
-                        "Outlook": h["Outlook"],
-                    }
-                    for h in st.session_state.history
-                ]
-            )
-            st.dataframe(df_hist, use_container_width=True, hide_index=True)
+            for idx, h in enumerate(reversed(st.session_state.history)):
+                real_idx = len(st.session_state.history) - 1 - idx
+                c_card, c_btn = st.columns([4, 1])
+                with c_card:
+                    st.markdown(
+                        f'<div class="ts-run-card">'
+                        f'<div class="ts-run-title">{h["Role"]} · <span style="color:#7667E8;">{h["Run"]}</span></div>'
+                        f'<div class="ts-run-meta">{h["Postings"]} postings · {h["Salary Band"]} · Outlook: <strong>{h["Outlook"]}</strong></div>'
+                        f'</div>',
+                        unsafe_allow_html=True,
+                    )
+                with c_btn:
+                    st.markdown("<div style='height:12px;'></div>", unsafe_allow_html=True)
+                    if st.button("Open →", key=f"open_rep_{real_idx}", use_container_width=True):
+                        st.session_state.selected_report_idx = real_idx
+                        st.session_state.result = None
+                        st.session_state.nav_page = "📈 Market Report"
+                        st.rerun()
 
-            # Bar chart comparing postings analysed across runs
-            st.markdown("#### Postings Analysed by Run")
+            df_hist = pd.DataFrame(
+                [{"Role": h["Role"], "Postings": h["Postings"]} for h in st.session_state.history]
+            )
+            st.markdown("#### Postings Analysed by Role")
             st.bar_chart(df_hist.set_index("Role")["Postings"], color="#7667E8")
         else:
-            st.info("No runs yet. Launch a search in **Research Workspace**.")
+            st.info("No runs yet. Launch a search above!")
 
     with right:
         st.markdown("#### Agent Execution Pipeline")
@@ -401,28 +506,11 @@ elif page == "🔍 Research Workspace":
             raw_query = ", ".join(parts)
 
     if raw_query:
-        st.session_state.thread_id = str(uuid.uuid4())
-        config = {"configurable": {"thread_id": st.session_state.thread_id}}
         with st.spinner("Executing LangGraph workflow & querying live jobs API..."):
-            res = st.session_state.graph.invoke({"raw_request": raw_query}, config=config)
-            st.session_state.result = res
-            if res.get("market_brief"):
-                b = res["market_brief"]
-                st.session_state.history.append(
-                    {
-                        "Run": "Live Run",
-                        "Role": b.recommendations.suggested_title,
-                        "Postings": b.run_notes.postings_analysed,
-                        "Salary Band": b.recommendations.salary_band,
-                        "Outlook": b.hiring_outlook,
-                        "brief": b,
-                        "markdown": res.get("markdown_brief", ""),
-                    }
-                )
+            _execute_scout(raw_query)
 
     result = st.session_state.result
 
-    # Genuine LangGraph HITL Interrupt Card
     if result and "__interrupt__" in result and result["__interrupt__"]:
         intr = result["__interrupt__"][0].value
         st.warning(f"**⏸️ Human-in-the-Loop Pause (`interrupt()`):** {intr.get('reason', '')}")
@@ -458,8 +546,11 @@ elif page == "🔍 Research Workspace":
         b = result["market_brief"]
         st.success(
             f"✅ Completed! Analysed **{b.run_notes.postings_analysed} postings**. "
-            f"Switch to **📈 Market Report** or **🔎 Evidence Explorer** in the sidebar to inspect full charts & evidence."
+            f"View full charts in **📈 Market Report** or raw listings in **🔎 Evidence Explorer**."
         )
+        if st.button("📈 Open Market Report →", type="primary"):
+            st.session_state.nav_page = "📈 Market Report"
+            st.rerun()
 
 
 # ===========================================================================
@@ -474,11 +565,12 @@ elif page == "📈 Market Report":
 
     result = st.session_state.result
     if not result or not result.get("market_brief"):
-        # Allow viewing one of the preloaded sample reports
         if st.session_state.history:
+            default_idx = min(st.session_state.selected_report_idx, len(st.session_state.history) - 1)
             sel = st.selectbox(
-                "Select a saved sample report to preview (or run a live query in Research Workspace):",
+                "Select a saved report to inspect:",
                 range(len(st.session_state.history)),
+                index=default_idx,
                 format_func=lambda i: f"{st.session_state.history[i]['Run']} — {st.session_state.history[i]['Role']}",
             )
             brief = st.session_state.history[sel]["brief"]
@@ -523,7 +615,6 @@ elif page == "📈 Market Report":
         unsafe_allow_html=True,
     )
 
-    # Bar charts when batch_analyses are present
     skill_totals, emp_totals = {}, {}
     for a in analyses:
         for s in a.skills_counts:
@@ -589,7 +680,7 @@ elif page == "🔎 Evidence Explorer":
     )
     postings = (st.session_state.result or {}).get("postings", [])
     if not postings:
-        st.info("Run a live search in **🔍 Research Workspace** to populate the Evidence Explorer.")
+        st.info("Run a live search in **🔍 Research Workspace** (or use a Quick-Start Preset on the Home Page) to populate the Evidence Explorer.")
     else:
         search_filter = st.text_input("Filter postings by title, company, or location", "")
         rows = []
@@ -637,7 +728,7 @@ elif page == "🕸️ LangGraph Architecture":
           mermaid.initialize({{ startOnLoad: true, theme: 'dark' }});
         </script>
         """,
-        height=520,
+        height=540,
         scrolling=True,
     )
 
@@ -653,7 +744,7 @@ elif page == "🧪 Prompt Evaluation Lab":
     )
     logs = (st.session_state.result or {}).get("prompt_logs", [])
     if not logs:
-        st.info("Run a live search in **🔍 Research Workspace** to inspect prompt execution telemetry.")
+        st.info("Run a live search in **🔍 Research Workspace** (or use a Quick-Start Preset) to inspect prompt execution telemetry.")
     else:
         df_logs = pd.DataFrame(logs)
         c1, c2, c3 = st.columns(3)
