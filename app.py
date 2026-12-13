@@ -287,6 +287,7 @@ PAGES = [
     "🔎 Evidence Explorer",
     "🕸️ LangGraph Architecture",
     "🧪 Prompt Evaluation Lab",
+    "ℹ️ About & Methodology",
 ]
 
 # Session state
@@ -449,6 +450,19 @@ if page == "📊 Intelligence Dashboard":
             st.info("No runs yet. Launch a search above!")
 
     with right:
+        st.markdown("#### ✨ Top Market Insights")
+        if st.session_state.history:
+            for h in reversed(st.session_state.history[-2:]):
+                for ins in h["brief"].insights[:2]:
+                    st.markdown(
+                        f'<div class="ts-insight" style="padding:0.8rem 1rem;margin-bottom:0.55rem;">'
+                        f'<span class="ts-badge ts-badge-{ins.confidence}">{ins.confidence}</span>'
+                        f'<strong style="font-size:0.86rem;color:#F8FAFC;">{h["Role"]} · {ins.category}</strong>'
+                        f'<div style="margin-top:0.3rem;font-size:0.83rem;color:#CBD5E1;">{ins.finding}</div>'
+                        f'</div>',
+                        unsafe_allow_html=True,
+                    )
+
         st.markdown("#### Agent Execution Pipeline")
         steps = [
             ("01", "Understand hiring request", "Intake + Typed State"),
@@ -752,3 +766,45 @@ elif page == "🧪 Prompt Evaluation Lab":
         c2.metric("Validation Pass Rate", f"{(df_logs['validation'] == 'PASSED').mean() * 100:.0f}%")
         c3.metric("Avg Latency (ms)", f"{df_logs['latency_ms'].mean():.0f} ms")
         st.dataframe(df_logs, use_container_width=True, hide_index=True)
+
+
+# ===========================================================================
+# PAGE 7: About & Methodology
+# ===========================================================================
+elif page == "ℹ️ About & Methodology":
+    _render_hero(
+        "DOCUMENTATION · METHODOLOGY & ARCHITECTURE",
+        "About TalentSignal",
+        "How the Talent Market Scout Agent turns ambiguous hiring requests into verifiable market briefs.",
+    )
+    c1, c2 = st.columns(2)
+    with c1:
+        st.markdown("#### Why TalentSignal?")
+        st.markdown(
+            """
+            Customer Success Managers at **Joveo** spend hours manually researching role competitiveness,
+            salary bands, and in-demand skills before launching a job ad campaign. **TalentSignal**
+            automates this workflow with a deterministic-first **LangGraph** agent:
+            - **Python calculates** all medians, 25th–75th percentiles, and posting counts.
+            - **The LLM plans, clarifies, extracts skills, and writes** executive-ready recommendations.
+            """
+        )
+        st.markdown("#### Confidence Tag Thresholds")
+        st.markdown(
+            """
+            - **High Confidence:** `>= 20` supporting postings with consistent evidence.
+            - **Medium Confidence:** `8–19` supporting postings or partial/mixed evidence.
+            - **Low Confidence:** `< 8` supporting postings (directional only).
+            """
+        )
+    with c2:
+        st.markdown("#### Core Engineering Stack")
+        st.markdown(
+            """
+            - **Orchestration:** LangGraph `StateGraph` + `MemorySaver` + `Send` API
+            - **Human-in-the-Loop:** Native `interrupt()` and `Command(resume=...)`
+            - **Tool Calling:** `@tool search_jobs_api` (Adzuna API + Arbeitnow/Remotive fallback)
+            - **Structured Output:** Pydantic v2 (`with_structured_output`) with retry handling
+            - **UI & Visualization:** Streamlit with custom Midnight/Violet/Teal design system & Mermaid.js
+            """
+        )
