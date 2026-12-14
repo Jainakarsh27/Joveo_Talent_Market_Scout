@@ -278,6 +278,28 @@
                 <div id="runNotesBox" class="text-xs pt-2 border-t space-y-1" style="border-color: var(--border-subtle); color: var(--text-secondary);"></div>
               </div>
             </div>
+
+            <!-- Live Query-Specific Graphs (Skills + Top Employers right on Main Page) -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 pt-2">
+              <div class="card-inner p-5">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="text-sm font-bold flex items-center gap-2">
+                    <i data-lucide="cpu" class="w-4 h-4 text-emerald-400"></i> Most Requested Skills
+                  </h3>
+                  <span id="mainSkillsScope" class="mono text-[11px]" style="color: var(--text-secondary);"></span>
+                </div>
+                <div id="mainSkillsBars" class="space-y-2.5"></div>
+              </div>
+              <div class="card-inner p-5">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="text-sm font-bold flex items-center gap-2">
+                    <i data-lucide="building-2" class="w-4 h-4 text-orange-400"></i> Top Hiring Employers
+                  </h3>
+                  <span id="mainEmployersScope" class="mono text-[11px]" style="color: var(--text-secondary);"></span>
+                </div>
+                <div id="mainEmployersBars" class="space-y-2.5"></div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -684,11 +706,11 @@
 
       const totalP = Math.max(b.run_notes.postings_analysed, 1);
       const maxSkill = Math.max(...(d.skills || [['', 1]]).map(x => x[1]), 1);
-      document.getElementById('skillsBars').innerHTML = (d.skills || []).slice(0, 10).map(([name, cnt]) => {
+      const skillsHtml = (d.skills || []).slice(0, 10).map(([name, cnt]) => {
         const pct = ((cnt / totalP) * 100).toFixed(1);
         const w = Math.max((cnt / maxSkill) * 100, 6);
         return `
-          <div class="card-inner p-3">
+          <div class="card p-3">
             <div class="flex justify-between text-xs font-semibold mb-1.5">
               <span>${name}</span>
               <span class="mono" style="color: var(--text-secondary);">${cnt}/${totalP} (${pct}%)</span>
@@ -700,10 +722,10 @@
       }).join('') || '<p class="text-sm text-slate-400">No skill counts extracted.</p>';
 
       const maxEmp = Math.max(...(d.employers || [['', 1]]).map(x => x[1]), 1);
-      document.getElementById('employersBars').innerHTML = (d.employers || []).slice(0, 10).map(([name, cnt]) => {
+      const employersHtml = (d.employers || []).slice(0, 10).map(([name, cnt]) => {
         const w = Math.max((cnt / maxEmp) * 100, 8);
         return `
-          <div class="card-inner p-3">
+          <div class="card p-3">
             <div class="flex justify-between text-xs font-semibold mb-1.5">
               <span>${name}</span>
               <span class="mono" style="color: var(--text-secondary);">${cnt} posting(s)</span>
@@ -714,7 +736,16 @@
           </div>`;
       }).join('') || '<p class="text-sm text-slate-400">No employer counts extracted.</p>';
 
+      document.getElementById('skillsBars').innerHTML = skillsHtml;
+      document.getElementById('employersBars').innerHTML = employersHtml;
+      document.getElementById('mainSkillsBars').innerHTML = skillsHtml;
+      document.getElementById('mainEmployersBars').innerHTML = employersHtml;
+      const scopeLabel = `${d.role || b.recommendations.suggested_title}${d.location ? ' · ' + d.location : ''}`;
+      document.getElementById('mainSkillsScope').textContent = scopeLabel;
+      document.getElementById('mainEmployersScope').textContent = scopeLabel;
+
       renderProofVault();
+      lucide.createIcons();
     }
 
     function renderComparison() {

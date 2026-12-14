@@ -83,8 +83,16 @@ def _serialize_run(res: dict[str, Any], thread_id: str) -> dict[str, Any]:
     for a in analyses:
         for s in a.skills_counts:
             skill_totals[s.skill] = skill_totals.get(s.skill, 0) + s.count
-        for e in a.top_employers:
-            emp_totals[e.company] = emp_totals.get(e.company, 0) + e.count
+
+    # Deterministically count employers directly from deduplicated postings
+    for p in postings:
+        comp = (p.get("company") or "").strip()
+        if comp and comp.lower() != "unknown":
+            emp_totals[comp] = emp_totals.get(comp, 0) + 1
+    if not emp_totals:
+        for a in analyses:
+            for e in a.top_employers:
+                emp_totals[e.company] = emp_totals.get(e.company, 0) + e.count
 
     flight_path = ["intake", "assess_clarity"]
     if brief and brief.run_notes.questions_asked:
