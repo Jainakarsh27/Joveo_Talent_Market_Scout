@@ -66,11 +66,13 @@
     .card-inner { background-color: var(--bg-card-inner); border: 1px solid var(--border-subtle); border-radius: 10px; }
     .nav-bar { background-color: var(--bg-nav); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-subtle); }
     .side-link {
-      display: flex; align-items: center; gap: 0.7rem; padding: 0.62rem 0.85rem;
-      border-radius: 10px; font-size: 0.86rem; font-weight: 500;
+      display: flex; align-items: center; gap: 0.65rem; padding: 0.45rem 0.75rem;
+      border-radius: 9px; font-size: 0.83rem; font-weight: 500;
       color: var(--text-secondary); transition: all 0.15s ease; cursor: pointer;
       width: 100%; text-align: left;
     }
+    .sidebar::-webkit-scrollbar { width: 4px; }
+    .sidebar::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: 4px; }
     .side-link:hover, .side-link.active { background: rgba(16, 185, 129, 0.12); color: #10B981; }
     .node-box { fill: var(--bg-card-inner); stroke: var(--border-subtle); stroke-width: 1.5; rx: 8; transition: all 0.25s ease; }
     .node-box.active { stroke: #10B981; stroke-width: 2.2; fill: rgba(16, 185, 129, 0.14); filter: drop-shadow(0 0 6px rgba(16, 185, 129, 0.45)); }
@@ -85,8 +87,8 @@
 <body class="min-h-screen flex antialiased">
 
   <!-- LEFT SIDEBAR -->
-  <aside class="sidebar hidden lg:flex flex-col w-64 shrink-0 sticky top-0 h-screen p-4 justify-between">
-    <div class="space-y-5">
+  <aside class="sidebar hidden lg:flex flex-col w-64 shrink-0 sticky top-0 h-screen overflow-y-auto p-3.5 justify-between gap-3">
+    <div class="space-y-3.5">
       <!-- Account / Sign In Widget (No hardcoded personal data) -->
       <div id="accountBox" class="card-inner p-3">
         <button onclick="openAuthModal('login')" class="w-full flex items-center justify-between hover:text-emerald-400 transition cursor-pointer">
