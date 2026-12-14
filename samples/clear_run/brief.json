@@ -1,47 +1,48 @@
 {
-  "summary": "The talent market for Data Analysts in Bangalore shows active demand with 29 total postings analysed, led by employers such as Smiths Detection, Eurofins GSC IT DC, and Target. Core technical requirements centre around Power BI, SQL, and Python.",
+  "summary": "The talent market for Data Analysts in Bangalore shows active demand with 29 total relevant postings analysed. Compensation data is primarily undisclosed, but active roles heavily prioritize core technical skills like SQL and Power BI.",
   "insights": [
     {
       "category": "Demand & Volume",
-      "finding": "Demand for Data Analyst talent in Bangalore is robust with 29 total relevant postings analysed, including 23 posted in the last 14 days.",
+      "finding": "There is a solid volume of 29 total relevant postings, indicating steady ongoing demand for Data Analysts in Bangalore.",
       "confidence": "High",
       "supporting_postings": 29
     },
     {
-      "category": "Skills",
-      "finding": "Power BI and SQL are the most frequently demanded technical skills, appearing across multiple active postings.",
-      "confidence": "Medium",
-      "supporting_postings": 3
+      "category": "Compensation",
+      "finding": "Salary disclosure is low at 6.9 percent, but available data shows a median salary of 1,525,000 INR with a P25-P75 range of 1,450,000 to 1,600,000 INR.",
+      "confidence": "Low",
+      "supporting_postings": 2
     },
     {
-      "category": "Compensation",
-      "finding": "Salary disclosure is low at 10.3 percent, with a median disclosed salary of 1,450,000 INR, a 25th percentile of 1,100,000 INR, and a 75th percentile of 1,600,000 INR.",
-      "confidence": "Low",
-      "supporting_postings": 3
+      "category": "Skills",
+      "finding": "SQL is the most sought-after skill appearing in 4 postings, followed closely by Power BI and Python.",
+      "confidence": "Medium",
+      "supporting_postings": 9
     }
   ],
   "recommendations": {
     "suggested_title": "Data Analyst",
-    "salary_band": "1,100,000 INR - 1,600,000 INR per year",
+    "salary_band": "1,450,000 - 1,600,000 INR per year",
     "top_skills": [
-      "Power BI",
       "SQL",
+      "Power BI",
       "Python",
-      "Data Modeling",
-      "Databricks",
       "DAX",
-      "Power Query"
+      "Power Query",
+      "SAS",
+      "PySpark",
+      "Databricks"
     ]
   },
   "hiring_outlook": "Competitive",
-  "outlook_reason": "High active volume of postings combined with specific technical skill requirements creates a competitive hiring landscape.",
+  "outlook_reason": "Moderate posting volume with specific technical skill requirements creates a balanced but active hiring environment.",
   "run_notes": {
     "questions_asked": [],
     "user_answers": "N/A",
     "postings_analysed": 29,
     "search_retries": 0,
     "assumptions": [
-      "Salary band derived from disclosed percentiles"
+      "Currency assumed to be INR based on Bangalore location."
     ]
   }
 }

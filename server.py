@@ -1,10 +1,15 @@
-"""FastAPI backend serving the Talent Market Scout SPA and LangGraph API."""
+"""FastAPI backend serving the Talent Market Scout SPA, Auth, and LangGraph API."""
 
+import base64
+import hashlib
 import json
+import os
+import secrets
 import uuid
 from pathlib import Path
 from typing import Any
 
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -13,11 +18,14 @@ from pydantic import BaseModel
 
 from talent_scout.graph import build_graph
 
+load_dotenv()
+
 app = FastAPI(title="Talent Market Scout API")
 GRAPH = build_graph()
 
 STATIC_DIR = Path(__file__).parent / "static"
 SAMPLES_DIR = Path(__file__).parent / "samples"
+USERS_DB: dict[str, dict[str, str]] = {}
 
 if STATIC_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
@@ -30,6 +38,26 @@ class ScoutRequest(BaseModel):
 class ResumeRequest(BaseModel):
     thread_id: str
     answer: str
+
+
+class RegisterRequest(BaseModel):
+    name: str
+    email: str
+    password: str
+    role: str = "CSM"
+
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+
+class GoogleAuthRequest(BaseModel):
+    credential: str
+
+
+def _hash_password(password: str, salt: str) -> str:
+    return hashlib.sha256(f"{salt}:{password}".encode("utf-8")).hexdigest()
 
 
 def _serialize_run(res: dict[str, Any], thread_id: str) -> dict[str, Any]:
@@ -86,17 +114,76 @@ def index():
     return FileResponse(STATIC_DIR / "index.html")
 
 
+@app.get("/api/auth/config")
+def auth_config():
+    cid = os.getenv("GOOGLE_CLIENT_ID", "").strip()
+    configured = bool(cid and not cid.startswith("your-google-oauth"))
+    return {"google_client_id": cid if configured else ""}
+
+
+@app.post("/api/auth/register")
+def register(body: RegisterRequest):
+    email = body.email.strip().lower()
+    if not email or not body.password or not body.name.strip():
+        raise HTTPException(status_code=400, detail="Name, email, and password are required.")
+    if email in USERS_DB:
+        raise HTTPException(status_code=409, detail="Account already exists. Please sign in.")
+    salt = secrets.token_hex(8)
+    USERS_DB[email] = {
+        "name": body.name.strip(),
+        "email": email,
+        "role": body.role.strip() or "CSM",
+        "salt": salt,
+        "pw_hash": _hash_password(body.password, salt),
+    }
+    return {"name": USERS_DB[email]["name"], "email": email, "role": USERS_DB[email]["role"], "provider": "local"}
+
+
+@app.post("/api/auth/login")
+def login(body: LoginRequest):
+    email = body.email.strip().lower()
+    user = USERS_DB.get(email)
+    if not user or _hash_password(body.password, user["salt"]) != user["pw_hash"]:
+        raise HTTPException(status_code=401, detail="Invalid email or password.")
+    return {"name": user["name"], "email": email, "role": user["role"], "provider": "local"}
+
+
+@app.post("/api/auth/google")
+def google_login(body: GoogleAuthRequest):
+    """Verify Google Identity Services JWT credential."""
+    cid = os.getenv("GOOGLE_CLIENT_ID", "").strip()
+    if not cid or cid.startswith("your-google-oauth"):
+        raise HTTPException(status_code=400, detail="GOOGLE_CLIENT_ID is not configured in .env")
+    try:
+        from google.oauth2 import id_token
+        from google.auth.transport import requests as grequests
+
+        info = id_token.verify_oauth2_token(body.credential, grequests.Request(), cid)
+        return {
+            "name": info.get("name", "Google User"),
+            "email": info.get("email", ""),
+            "role": "Google SSO",
+            "picture": info.get("picture", ""),
+            "provider": "google",
+        }
+    except Exception as exc:
+        raise HTTPException(status_code=401, detail=f"Google token verification failed: {exc}")
+
+
 @app.get("/api/samples")
 def get_samples():
-    """Return both pre-generated sample runs from samples/."""
+    """Return both pre-generated sample runs from samples/ including raw postings."""
     out = {}
     for key in ["clear_run", "ambiguous_run"]:
         p = SAMPLES_DIR / key / "brief.json"
         md_p = SAMPLES_DIR / key / "brief.md"
+        post_p = SAMPLES_DIR / key / "postings.json"
         if p.exists():
+            postings = json.loads(post_p.read_text(encoding="utf-8")) if post_p.exists() else []
             out[key] = {
                 "brief": json.loads(p.read_text(encoding="utf-8")),
                 "markdown": md_p.read_text(encoding="utf-8") if md_p.exists() else "",
+                "postings": postings,
             }
     return out
 

@@ -6,6 +6,7 @@
   <title>TalentSignal · Talent Market Scout</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
@@ -33,66 +34,25 @@
       background-color: var(--bg-body);
       color: var(--text-primary);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      scroll-behavior: smooth;
       transition: background-color 0.25s ease, color 0.25s ease;
     }
     .mono { font-family: 'JetBrains Mono', monospace; }
-    .sidebar {
-      background-color: var(--bg-sidebar);
-      border-right: 1px solid var(--border-subtle);
-    }
-    .card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-    }
-    .card-inner {
-      background-color: var(--bg-card-inner);
-      border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-    }
-    .nav-bar {
-      background-color: var(--bg-nav);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border-subtle);
-    }
+    .sidebar { background-color: var(--bg-sidebar); border-right: 1px solid var(--border-subtle); }
+    .card { background-color: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; }
+    .card-inner { background-color: var(--bg-card-inner); border: 1px solid var(--border-subtle); border-radius: 10px; }
+    .nav-bar { background-color: var(--bg-nav); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-subtle); }
     .side-link {
-      display: flex;
-      align-items: center;
-      gap: 0.7rem;
-      padding: 0.6rem 0.85rem;
-      border-radius: 10px;
-      font-size: 0.86rem;
-      font-weight: 500;
-      color: var(--text-secondary);
-      transition: all 0.15s ease;
-      cursor: pointer;
-      width: 100%;
-      text-align: left;
+      display: flex; align-items: center; gap: 0.7rem; padding: 0.62rem 0.85rem;
+      border-radius: 10px; font-size: 0.86rem; font-weight: 500;
+      color: var(--text-secondary); transition: all 0.15s ease; cursor: pointer;
+      width: 100%; text-align: left;
     }
-    .side-link:hover, .side-link.active {
-      background: rgba(16, 185, 129, 0.12);
-      color: #10B981;
-    }
-    .node-box {
-      fill: var(--bg-card-inner);
-      stroke: var(--border-subtle);
-      stroke-width: 1.5;
-      rx: 8;
-    }
+    .side-link:hover, .side-link.active { background: rgba(16, 185, 129, 0.12); color: #10B981; }
+    .node-box { fill: var(--bg-card-inner); stroke: var(--border-subtle); stroke-width: 1.5; rx: 8; }
     .node-box.active { stroke: #10B981; stroke-width: 2; }
     .node-box.dashed { stroke-dasharray: 4 3; stroke: #F59E0B; }
-    .node-text {
-      fill: var(--text-primary);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      text-anchor: middle;
-      dominant-baseline: central;
-    }
-    .pulse-dot {
-      box-shadow: 0 0 10px #10B981;
-      animation: pulse 2s infinite;
-    }
+    .node-text { fill: var(--text-primary); font-family: 'JetBrains Mono', monospace; font-size: 11px; text-anchor: middle; dominant-baseline: central; }
+    .pulse-dot { box-shadow: 0 0 10px #10B981; animation: pulse 2s infinite; }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
   </style>
 </head>
@@ -101,41 +61,46 @@
   <!-- LEFT SIDEBAR -->
   <aside class="sidebar hidden lg:flex flex-col w-64 shrink-0 sticky top-0 h-screen p-4 justify-between">
     <div class="space-y-5">
-      <!-- User Account / Login Widget -->
-      <button onclick="openAuthModal()" class="w-full card-inner p-3 flex items-center justify-between hover:border-emerald-400 transition cursor-pointer">
-        <div class="flex items-center gap-2.5">
-          <div id="userAvatar" class="w-8 h-8 rounded-full bg-gradient-to-tr from-emerald-400 to-indigo-500 flex items-center justify-center text-xs font-bold text-slate-950">
-            AJ
+      <!-- Account / Sign In Widget (No hardcoded personal data) -->
+      <div id="accountBox" class="card-inner p-3">
+        <button onclick="openAuthModal('login')" class="w-full flex items-center justify-between hover:text-emerald-400 transition cursor-pointer">
+          <div class="flex items-center gap-2.5">
+            <div id="userAvatar" class="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-xs font-bold text-slate-200">
+              <i data-lucide="user" class="w-4 h-4"></i>
+            </div>
+            <div class="text-left">
+              <div id="userName" class="text-xs font-semibold">Sign In / Register</div>
+              <div id="userRole" class="text-[11px]" style="color: var(--text-secondary);">Guest · Click to login</div>
+            </div>
           </div>
-          <div class="text-left">
-            <div id="userName" class="text-xs font-semibold">Akarsh Jain</div>
-            <div id="userRole" class="text-[11px] text-emerald-400">Logged in · CSM</div>
-          </div>
-        </div>
-        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
-      </button>
+          <i data-lucide="log-in" class="w-4 h-4 text-emerald-400"></i>
+        </button>
+        <button id="signOutBtn" onclick="signOut()" class="hidden mt-2 w-full text-[11px] text-rose-400 hover:underline text-left cursor-pointer">
+          Sign out
+        </button>
+      </div>
 
-      <!-- Main Menu -->
+      <!-- Main Navigation -->
       <div>
-        <div class="mono text-[10px] uppercase tracking-widest px-2 mb-2" style="color: var(--text-secondary);">Main Menu</div>
+        <div class="mono text-[10px] uppercase tracking-widest px-2 mb-2" style="color: var(--text-secondary);">Navigation</div>
         <nav class="space-y-1">
-          <a href="#scout" class="side-link active"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard &amp; Scout</a>
-          <a href="#langgraph" class="side-link"><i data-lucide="git-branch" class="w-4 h-4"></i> LangGraph Flow</a>
-          <a href="#compare" class="side-link"><i data-lucide="bar-chart-2" class="w-4 h-4"></i> Compare Markets</a>
-          <a href="#analytics" class="side-link"><i data-lucide="layers" class="w-4 h-4"></i> Skills &amp; Employers</a>
-          <button onclick="openProofVault()" class="side-link"><i data-lucide="shield-check" class="w-4 h-4"></i> Evidence &amp; Prompt Lab</button>
-          <a href="#about" class="side-link"><i data-lucide="info" class="w-4 h-4"></i> About &amp; Methodology</a>
+          <button data-page="scout" onclick="showPage('scout')" class="side-link active"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard &amp; Scout</button>
+          <button data-page="langgraph" onclick="showPage('langgraph')" class="side-link"><i data-lucide="git-branch" class="w-4 h-4"></i> LangGraph Flow</button>
+          <button data-page="compare" onclick="showPage('compare')" class="side-link"><i data-lucide="bar-chart-2" class="w-4 h-4"></i> Compare Markets</button>
+          <button data-page="analytics" onclick="showPage('analytics')" class="side-link"><i data-lucide="layers" class="w-4 h-4"></i> Skills &amp; Employers</button>
+          <button data-page="evidence" onclick="showPage('evidence')" class="side-link"><i data-lucide="shield-check" class="w-4 h-4"></i> Proof Vault &amp; Telemetry</button>
+          <button data-page="about" onclick="showPage('about')" class="side-link"><i data-lucide="info" class="w-4 h-4"></i> About &amp; Methodology</button>
         </nav>
       </div>
 
       <!-- Saved Sample Runs -->
       <div>
-        <div class="mono text-[10px] uppercase tracking-widest px-2 mb-2" style="color: var(--text-secondary);">Verified Samples</div>
+        <div class="mono text-[10px] uppercase tracking-widest px-2 mb-2" style="color: var(--text-secondary);">Inspect Sample Runs</div>
         <div class="space-y-1">
-          <button onclick="loadSampleView('clear_run')" class="side-link">
+          <button onclick="loadSampleView('clear_run', true)" class="side-link">
             <i data-lucide="map-pin" class="w-4 h-4 text-emerald-400"></i> Bangalore · Data Analyst
           </button>
-          <button onclick="loadSampleView('ambiguous_run')" class="side-link">
+          <button onclick="loadSampleView('ambiguous_run', true)" class="side-link">
             <i data-lucide="pause-circle" class="w-4 h-4 text-orange-400"></i> Austin, TX · Engineer (HITL)
           </button>
         </div>
@@ -143,12 +108,12 @@
     </div>
 
     <!-- Bottom System Status -->
-    <div class="card-inner p-3.5 space-y-2">
+    <div class="card-inner p-3.5 space-y-1.5">
       <div class="flex items-center justify-between text-xs font-semibold">
         <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span> System Status</span>
         <span class="mono text-[10px] text-emerald-400">ONLINE</span>
       </div>
-      <div class="text-[11px]" style="color: var(--text-secondary);">LangGraph + Adzuna API connected</div>
+      <div class="text-[11px]" style="color: var(--text-secondary);">LangGraph + Adzuna API ready</div>
     </div>
   </aside>
 
@@ -166,128 +131,147 @@
 
         <div class="flex items-center gap-3">
           <span id="utcClock" class="hidden md:inline-block mono text-xs px-3 py-1.5 rounded-lg card-inner" style="color: var(--text-secondary);"></span>
-          <button onclick="openProofVault()" class="card-inner p-2 hover:border-emerald-400 transition cursor-pointer" title="Open Proof Vault">
-            <i data-lucide="bell" class="w-4 h-4 text-emerald-400"></i>
-          </button>
           <button onclick="toggleTheme()" class="card-inner px-3.5 py-1.5 text-xs font-semibold hover:border-emerald-400 transition flex items-center gap-2 cursor-pointer">
             <i data-lucide="sun" class="w-3.5 h-3.5"></i>
             <span id="themeLabel">Light Export</span>
           </button>
-          <button onclick="openAuthModal()" class="lg:hidden card-inner px-3 py-1.5 text-xs font-semibold cursor-pointer">
-            Account
+          <button onclick="openAuthModal('login')" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">
+            Sign In
           </button>
         </div>
       </div>
     </header>
 
-    <main class="px-6 py-7 space-y-7 max-w-6xl w-full mx-auto">
+    <main class="px-6 py-7 max-w-6xl w-full mx-auto">
 
-      <!-- 01 · SCOUT WORKSPACE -->
-      <section id="scout" class="card p-6 sm:p-7">
-        <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
-          <div>
-            <p class="mono text-xs tracking-widest uppercase" style="color: var(--text-secondary);">01 · AI MARKET SCOUT WORKSPACE</p>
-            <h1 class="text-2xl font-bold mt-1">Turn a hiring request into an evidence-backed market brief</h1>
-          </div>
-          <div class="flex gap-2">
-            <button onclick="runPreset('Data Analyst, Bangalore')" class="card-inner px-3 py-1.5 text-xs font-medium hover:border-emerald-400 transition flex items-center gap-1.5 cursor-pointer">
-              <i data-lucide="zap" class="w-3.5 h-3.5 text-emerald-400"></i> Data Analyst, Bangalore
-            </button>
-            <button onclick="runPreset('Engineer, Texas')" class="card-inner px-3 py-1.5 text-xs font-medium hover:border-orange-400 transition flex items-center gap-1.5 cursor-pointer">
-              <i data-lucide="help-circle" class="w-3.5 h-3.5 text-orange-400"></i> Engineer, Texas (HITL)
-            </button>
-          </div>
-        </div>
-
-        <div class="flex flex-col sm:flex-row gap-3">
-          <input id="scoutInput" type="text" placeholder="Enter role & location (e.g. 'Data Analyst, Bangalore' or 'Engineer, Texas')..."
-                 class="flex-1 card-inner px-4 py-3 text-sm focus:outline-none focus:border-emerald-400" />
-          <button onclick="startScout()" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-semibold px-6 py-3 rounded-xl text-sm flex items-center justify-center gap-2 transition cursor-pointer">
-            <i data-lucide="play" class="w-4 h-4"></i>
-            <span>Run Market Scout</span>
-          </button>
-        </div>
-
-        <div id="loadingBox" class="hidden mt-5 card-inner p-4 flex items-center gap-3 text-sm text-emerald-400">
-          <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
-          <span>LangGraph agent executing (planning search, querying Adzuna API, analysing batches)...</span>
-        </div>
-
-        <!-- HITL Interrupt Box -->
-        <div id="hitlBox" class="hidden mt-5 rounded-xl border border-amber-500/50 bg-amber-500/10 p-5">
-          <div class="flex items-center gap-2 text-amber-400 font-semibold text-sm mb-2">
-            <i data-lucide="pause-circle" class="w-4 h-4"></i>
-            <span>LangGraph Human-in-the-Loop Pause (interrupt())</span>
-          </div>
-          <p id="hitlReason" class="text-sm mb-3" style="color: var(--text-secondary);"></p>
-          <ul id="hitlQuestions" class="list-disc list-inside text-sm space-y-1 mb-4"></ul>
-          <div class="flex flex-col sm:flex-row gap-3">
-            <input id="hitlAnswer" type="text" placeholder="e.g. Software Engineer in Austin, Texas"
-                   class="flex-1 card-inner px-4 py-2.5 text-sm focus:outline-none focus:border-amber-400" />
-            <button onclick="resumeScout()" class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-semibold px-5 py-2.5 rounded-xl text-sm flex items-center gap-2 cursor-pointer">
-              <i data-lucide="play-circle" class="w-4 h-4"></i> Resume Thread
-            </button>
-          </div>
-        </div>
-
-        <!-- Active Brief Display -->
-        <div id="briefPanel" class="mt-6 space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-3 border-t pt-5" style="border-color: var(--border-subtle);">
+      <!-- ================================================================ -->
+      <!-- PAGE 1: DASHBOARD & SCOUT (Clean, zero pre-loaded clutter)       -->
+      <!-- ================================================================ -->
+      <section id="page-scout" class="space-y-6">
+        <div class="card p-6 sm:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
             <div>
-              <span id="briefBadge" class="mono text-[11px] px-2.5 py-1 rounded-full card-inner text-emerald-400">ACTIVE REPORT</span>
-              <h2 id="briefTitle" class="text-xl font-bold mt-2">Data Analyst · Bangalore</h2>
+              <p class="mono text-xs tracking-widest uppercase" style="color: var(--text-secondary);">01 · AI MARKET SCOUT WORKSPACE</p>
+              <h1 class="text-2xl sm:text-3xl font-bold mt-1">Turn a hiring request into an evidence-backed market brief</h1>
             </div>
             <div class="flex gap-2">
-              <button onclick="downloadActive('md')" class="card-inner px-3.5 py-2 text-xs font-medium hover:border-emerald-400 flex items-center gap-1.5 cursor-pointer">
-                <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Download .MD
+              <button onclick="runPreset('Data Analyst, Bangalore')" class="card-inner px-3 py-1.5 text-xs font-medium hover:border-emerald-400 transition flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="zap" class="w-3.5 h-3.5 text-emerald-400"></i> Try: Data Analyst, Bangalore
               </button>
-              <button onclick="downloadActive('json')" class="card-inner px-3.5 py-2 text-xs font-medium hover:border-emerald-400 flex items-center gap-1.5 cursor-pointer">
-                <i data-lucide="code" class="w-3.5 h-3.5"></i> Download .JSON
+              <button onclick="runPreset('Engineer, Texas')" class="card-inner px-3 py-1.5 text-xs font-medium hover:border-orange-400 transition flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="help-circle" class="w-3.5 h-3.5 text-orange-400"></i> Try: Engineer, Texas (HITL)
               </button>
             </div>
           </div>
 
-          <p id="briefSummary" class="text-sm leading-relaxed" style="color: var(--text-secondary);"></p>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input id="scoutInput" type="text" placeholder="Enter role & location (e.g. 'Data Analyst, Bangalore' or 'Engineer, Texas')..."
+                   class="flex-1 card-inner px-4 py-3 text-sm focus:outline-none focus:border-emerald-400" />
+            <button onclick="startScout()" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-semibold px-6 py-3 rounded-xl text-sm flex items-center justify-center gap-2 transition cursor-pointer">
+              <i data-lucide="play" class="w-4 h-4"></i>
+              <span>Run Market Scout</span>
+            </button>
+          </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Empty Welcome Guide (shown before any run) -->
+          <div id="emptyScoutGuide" class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
             <div class="card-inner p-4">
-              <div class="text-xs uppercase tracking-wider" style="color: var(--text-secondary);">Postings Analysed</div>
-              <div id="kpiPostings" class="text-2xl font-bold mt-1">29</div>
+              <div class="font-semibold text-emerald-400 mb-1 flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4"></i> Clear Request</div>
+              <p class="text-xs" style="color: var(--text-secondary);">Enter a specific role &amp; city (e.g. <span class="mono">Data Analyst, Bangalore</span>) to go straight to Adzuna fetching and analysis.</p>
             </div>
             <div class="card-inner p-4">
-              <div class="text-xs uppercase tracking-wider" style="color: var(--text-secondary);">Recommended Salary</div>
-              <div id="kpiSalary" class="text-base font-bold mt-1.5">1,100,000 - 1,600,000 INR</div>
+              <div class="font-semibold text-amber-400 mb-1 flex items-center gap-1.5"><i data-lucide="pause-circle" class="w-4 h-4"></i> Ambiguous Request (HITL)</div>
+              <p class="text-xs" style="color: var(--text-secondary);">Enter a broad request (e.g. <span class="mono">Engineer, Texas</span>) to trigger LangGraph <span class="mono">interrupt()</span> and resume on the same thread.</p>
             </div>
             <div class="card-inner p-4">
-              <div class="text-xs uppercase tracking-wider" style="color: var(--text-secondary);">Hiring Outlook</div>
-              <div id="kpiOutlook" class="text-xl font-bold mt-1 text-amber-400">Competitive</div>
-            </div>
-            <div class="card-inner p-4">
-              <div class="text-xs uppercase tracking-wider" style="color: var(--text-secondary);">Search Retries</div>
-              <div id="kpiRetries" class="text-2xl font-bold mt-1">0 / 2</div>
+              <div class="font-semibold text-indigo-400 mb-1 flex items-center gap-1.5"><i data-lucide="shield-check" class="w-4 h-4"></i> Full Provenance</div>
+              <p class="text-xs" style="color: var(--text-secondary);">Switch pages via the left sidebar to inspect the LangGraph diagram, Market Comparison, Skills Charts, and Proof Vault.</p>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            <div id="insightsList" class="lg:col-span-2 space-y-3"></div>
-            <div class="card-inner p-5 space-y-4">
-              <div class="text-xs mono uppercase tracking-wider" style="color: var(--text-secondary);">Recommendations</div>
+          <div id="loadingBox" class="hidden mt-5 card-inner p-4 flex items-center gap-3 text-sm text-emerald-400">
+            <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
+            <span>LangGraph agent executing (planning search, querying Adzuna API, analysing batches)...</span>
+          </div>
+
+          <!-- HITL Interrupt Box -->
+          <div id="hitlBox" class="hidden mt-5 rounded-xl border border-amber-500/50 bg-amber-500/10 p-5">
+            <div class="flex items-center gap-2 text-amber-400 font-semibold text-sm mb-2">
+              <i data-lucide="pause-circle" class="w-4 h-4"></i>
+              <span>LangGraph Human-in-the-Loop Pause (interrupt())</span>
+            </div>
+            <p id="hitlReason" class="text-sm mb-3" style="color: var(--text-secondary);"></p>
+            <ul id="hitlQuestions" class="list-disc list-inside text-sm space-y-1 mb-4"></ul>
+            <div class="flex flex-col sm:flex-row gap-3">
+              <input id="hitlAnswer" type="text" placeholder="e.g. Software Engineer in Austin, Texas"
+                     class="flex-1 card-inner px-4 py-2.5 text-sm focus:outline-none focus:border-amber-400" />
+              <button onclick="resumeScout()" class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-semibold px-5 py-2.5 rounded-xl text-sm flex items-center gap-2 cursor-pointer">
+                <i data-lucide="play-circle" class="w-4 h-4"></i> Resume Thread
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Brief Display (Hidden until user runs or selects a sample) -->
+          <div id="briefPanel" class="hidden mt-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-t pt-5" style="border-color: var(--border-subtle);">
               <div>
-                <div class="text-xs" style="color: var(--text-secondary);">Suggested Job Title</div>
-                <div id="recTitle" class="font-semibold text-sm mt-0.5"></div>
+                <span id="briefBadge" class="mono text-[11px] px-2.5 py-1 rounded-full card-inner text-emerald-400">ACTIVE REPORT</span>
+                <h2 id="briefTitle" class="text-xl font-bold mt-2"></h2>
               </div>
-              <div>
-                <div class="text-xs mb-2" style="color: var(--text-secondary);">Top Skills to Lead With</div>
-                <div id="recSkills" class="flex flex-wrap gap-1.5"></div>
+              <div class="flex gap-2">
+                <button onclick="downloadActive('md')" class="card-inner px-3.5 py-2 text-xs font-medium hover:border-emerald-400 flex items-center gap-1.5 cursor-pointer">
+                  <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Download .MD
+                </button>
+                <button onclick="downloadActive('json')" class="card-inner px-3.5 py-2 text-xs font-medium hover:border-emerald-400 flex items-center gap-1.5 cursor-pointer">
+                  <i data-lucide="code" class="w-3.5 h-3.5"></i> Download .JSON
+                </button>
               </div>
-              <div id="runNotesBox" class="text-xs pt-2 border-t space-y-1" style="border-color: var(--border-subtle); color: var(--text-secondary);"></div>
+            </div>
+
+            <p id="briefSummary" class="text-sm leading-relaxed" style="color: var(--text-secondary);"></p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="card-inner p-4">
+                <div class="text-xs uppercase tracking-wider" style="color: var(--text-secondary);">Postings Analysed</div>
+                <div id="kpiPostings" class="text-2xl font-bold mt-1"></div>
+              </div>
+              <div class="card-inner p-4">
+                <div class="text-xs uppercase tracking-wider" style="color: var(--text-secondary);">Recommended Salary</div>
+                <div id="kpiSalary" class="text-base font-bold mt-1.5"></div>
+              </div>
+              <div class="card-inner p-4">
+                <div class="text-xs uppercase tracking-wider" style="color: var(--text-secondary);">Hiring Outlook</div>
+                <div id="kpiOutlook" class="text-xl font-bold mt-1 text-amber-400"></div>
+              </div>
+              <div class="card-inner p-4">
+                <div class="text-xs uppercase tracking-wider" style="color: var(--text-secondary);">Search Retries</div>
+                <div id="kpiRetries" class="text-2xl font-bold mt-1"></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+              <div id="insightsList" class="lg:col-span-2 space-y-3"></div>
+              <div class="card-inner p-5 space-y-4">
+                <div class="text-xs mono uppercase tracking-wider" style="color: var(--text-secondary);">Recommendations</div>
+                <div>
+                  <div class="text-xs" style="color: var(--text-secondary);">Suggested Job Title</div>
+                  <div id="recTitle" class="font-semibold text-sm mt-0.5"></div>
+                </div>
+                <div>
+                  <div class="text-xs mb-2" style="color: var(--text-secondary);">Top Skills to Lead With</div>
+                  <div id="recSkills" class="flex flex-wrap gap-1.5"></div>
+                </div>
+                <div id="runNotesBox" class="text-xs pt-2 border-t space-y-1" style="border-color: var(--border-subtle); color: var(--text-secondary);"></div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- 02 · LANGGRAPH ARCHITECTURE & FLIGHT RECORDER -->
-      <section id="langgraph" class="card p-6 sm:p-7">
+      <!-- ================================================================ -->
+      <!-- PAGE 2: LANGGRAPH ARCHITECTURE & FLIGHT RECORDER                 -->
+      <!-- ================================================================ -->
+      <section id="page-langgraph" class="hidden card p-6 sm:p-8">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div>
             <p class="mono text-xs tracking-widest uppercase" style="color: var(--text-secondary);">02 · LANGGRAPH ARCHITECTURE &amp; FLIGHT RECORDER</p>
@@ -331,8 +315,10 @@
         <div id="flightPills" class="mt-4 pt-4 border-t flex flex-wrap items-center gap-2" style="border-color: var(--border-subtle);"></div>
       </section>
 
-      <!-- 03 · MARKET COMPARISON -->
-      <section id="compare" class="card p-6 sm:p-7">
+      <!-- ================================================================ -->
+      <!-- PAGE 3: MARKET COMPARISON                                        -->
+      <!-- ================================================================ -->
+      <section id="page-compare" class="hidden card p-6 sm:p-8">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div>
             <p class="mono text-xs tracking-widest uppercase" style="color: var(--text-secondary);">MARKET COMPARISON · REAL ADZUNA SAMPLES</p>
@@ -368,8 +354,10 @@
         </div>
       </section>
 
-      <!-- 04 · ANALYTICS -->
-      <section id="analytics" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- ================================================================ -->
+      <!-- PAGE 4: ANALYTICS (SKILLS & EMPLOYERS)                           -->
+      <!-- ================================================================ -->
+      <section id="page-analytics" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="card p-6">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-lg font-bold flex items-center gap-2">
@@ -391,9 +379,30 @@
         </div>
       </section>
 
-      <!-- 05 · ABOUT & METHODOLOGY -->
-      <section id="about" class="card p-6 sm:p-7">
-        <p class="mono text-xs tracking-widest uppercase" style="color: var(--text-secondary);">05 · METHODOLOGY &amp; EVALUATION RUBRIC</p>
+      <!-- ================================================================ -->
+      <!-- PAGE 5: PROOF VAULT & TELEMETRY (Full Evidence Explorer Page)    -->
+      <!-- ================================================================ -->
+      <section id="page-evidence" class="hidden card p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="mono text-xs tracking-widest uppercase text-emerald-400">PROOF VAULT · VERIFIABLE EVIDENCE</p>
+            <h2 class="text-xl font-bold mt-1">Raw Adzuna Job Postings &amp; Prompt Telemetry</h2>
+            <p class="text-xs mt-1" style="color: var(--text-secondary);">
+              Why Proof Vault exists: every statistic in the Market Brief traces back to these exact job listings so a CSM or interviewer can verify the data.
+            </p>
+          </div>
+          <input id="proofFilter" oninput="renderProofVault()" type="text" placeholder="Filter postings by title, company, or location..."
+                 class="card-inner px-3.5 py-2 text-xs w-72 focus:outline-none focus:border-emerald-400" />
+        </div>
+        <div id="promptTelemetryBox"></div>
+        <div id="postingsTableBox"></div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- PAGE 6: ABOUT & METHODOLOGY                                      -->
+      <!-- ================================================================ -->
+      <section id="page-about" class="hidden card p-6 sm:p-8">
+        <p class="mono text-xs tracking-widest uppercase" style="color: var(--text-secondary);">METHODOLOGY &amp; EVALUATION RUBRIC</p>
         <h2 class="text-xl font-bold mt-1 mb-4">How Talent Market Scout Works</h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-5 text-sm" style="color: var(--text-secondary);">
           <div class="card-inner p-4">
@@ -410,59 +419,64 @@
           </div>
         </div>
       </section>
+
     </main>
   </div>
 
-  <!-- FLOATING PROOF VAULT BUTTON -->
-  <button onclick="openProofVault()" class="fixed bottom-5 right-5 z-40 card px-4 py-2.5 border-emerald-500/60 hover:border-emerald-400 flex items-center gap-2.5 text-sm font-semibold shadow-2xl cursor-pointer">
+  <!-- FLOATING PROOF VAULT SHORTCUT -->
+  <button onclick="showPage('evidence')" class="fixed bottom-5 right-5 z-40 card px-4 py-2.5 border-emerald-500/60 hover:border-emerald-400 flex items-center gap-2.5 text-sm font-semibold shadow-2xl cursor-pointer">
     <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
     <span>Proof Vault</span>
-    <span id="proofCount" class="mono text-xs px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400">29</span>
+    <span id="proofCount" class="mono text-xs px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400">0</span>
   </button>
 
-  <!-- ACCOUNT / LOGIN MODAL -->
+  <!-- LOGIN / REGISTER / SIGN IN WITH GOOGLE MODAL -->
   <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="card w-full max-w-md p-6 space-y-4">
       <div class="flex items-center justify-between">
         <div>
-          <div class="mono text-xs text-emerald-400">WORKSPACE PROFILE</div>
-          <h3 class="text-lg font-bold">Sign In / Switch CSM Profile</h3>
+          <div class="mono text-xs text-emerald-400">TALENTSIGNAL ACCESS</div>
+          <h3 class="text-lg font-bold">Sign In or Create Account</h3>
         </div>
         <button onclick="closeAuthModal()" class="card-inner p-2 hover:border-emerald-400 cursor-pointer">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <div class="space-y-3">
-        <div>
-          <label class="text-xs" style="color: var(--text-secondary);">Full Name</label>
-          <input id="authNameInput" type="text" value="Akarsh Jain" class="w-full mt-1 card-inner px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-400" />
-        </div>
-        <div>
-          <label class="text-xs" style="color: var(--text-secondary);">Role / Workspace Title</label>
-          <input id="authRoleInput" type="text" value="CSM · Joveo Enablement" class="w-full mt-1 card-inner px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-400" />
-        </div>
-        <button onclick="saveAuthProfile()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-semibold py-2.5 rounded-xl text-sm cursor-pointer">
-          Save &amp; Continue
-        </button>
-      </div>
-    </div>
-  </div>
 
-  <!-- PROOF VAULT MODAL -->
-  <div id="proofModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="card w-full max-w-5xl max-h-[85vh] flex flex-col overflow-hidden">
-      <div class="px-6 py-4 border-b flex items-center justify-between" style="border-color: var(--border-subtle);">
-        <div>
-          <div class="mono text-xs text-emerald-400">EVIDENCE EXPLORER &amp; PROMPT TELEMETRY</div>
-          <h3 class="text-lg font-bold">Proof Vault</h3>
-        </div>
-        <button onclick="closeProofVault()" class="card-inner p-2 hover:border-emerald-400 cursor-pointer">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+      <!-- Mode Tabs -->
+      <div class="grid grid-cols-2 gap-2 card-inner p-1">
+        <button id="tabLoginBtn" onclick="switchAuthTab('login')" class="py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 cursor-pointer">Sign In</button>
+        <button id="tabRegBtn" onclick="switchAuthTab('register')" class="py-1.5 rounded-lg text-xs font-semibold cursor-pointer" style="color: var(--text-secondary);">Create Account</button>
       </div>
-      <div class="p-6 overflow-y-auto space-y-6">
-        <div id="promptTelemetryBox"></div>
-        <div id="postingsTableBox"></div>
+
+      <!-- Google Sign-In Container -->
+      <div id="googleBtnWrap" class="pt-1"></div>
+
+      <div class="flex items-center gap-2 text-xs" style="color: var(--text-secondary);">
+        <div class="flex-1 h-px" style="background: var(--border-subtle);"></div>
+        <span>or continue with email</span>
+        <div class="flex-1 h-px" style="background: var(--border-subtle);"></div>
+      </div>
+
+      <div id="authError" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-lg p-2.5"></div>
+
+      <!-- Login / Register Form -->
+      <div class="space-y-3">
+        <div id="regNameWrap" class="hidden">
+          <label class="text-xs" style="color: var(--text-secondary);">Full Name</label>
+          <input id="authName" type="text" placeholder="Your full name" class="w-full mt-1 card-inner px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-400" />
+        </div>
+        <div>
+          <label class="text-xs" style="color: var(--text-secondary);">Email Address</label>
+          <input id="authEmail" type="email" placeholder="you@company.com" class="w-full mt-1 card-inner px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-400" />
+        </div>
+        <div>
+          <label class="text-xs" style="color: var(--text-secondary);">Password</label>
+          <input id="authPassword" type="password" placeholder="••••••••" class="w-full mt-1 card-inner px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-400" />
+        </div>
+        <button id="authSubmitBtn" onclick="submitAuth()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-semibold py-2.5 rounded-xl text-sm cursor-pointer">
+          Sign In
+        </button>
       </div>
     </div>
   </div>
@@ -471,29 +485,117 @@
     let SAMPLES = {};
     let ACTIVE_DATA = null;
     let CURRENT_THREAD = null;
+    let AUTH_MODE = 'login';
+    let GOOGLE_CLIENT_ID = '';
 
     function updateClock() {
-      const now = new Date();
-      document.getElementById('utcClock').textContent = now.toISOString().slice(11, 19) + ' UTC';
+      document.getElementById('utcClock').textContent = new Date().toISOString().slice(11, 19) + ' UTC';
     }
     setInterval(updateClock, 1000);
 
     function toggleTheme() {
-      const html = document.documentElement;
-      const isLight = html.classList.toggle('light-theme');
+      const isLight = document.documentElement.classList.toggle('light-theme');
       document.getElementById('themeLabel').textContent = isLight ? 'Dark Cockpit' : 'Light Export';
     }
 
-    function openAuthModal() { document.getElementById('authModal').classList.remove('hidden'); lucide.createIcons(); }
+    function showPage(pageId) {
+      ['scout', 'langgraph', 'compare', 'analytics', 'evidence', 'about'].forEach(id => {
+        document.getElementById(`page-${id}`).classList.toggle('hidden', id !== pageId);
+      });
+      document.querySelectorAll('[data-page]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.page === pageId);
+      });
+      if (pageId === 'evidence') renderProofVault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openAuthModal(mode = 'login') {
+      switchAuthTab(mode);
+      document.getElementById('authModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
     function closeAuthModal() { document.getElementById('authModal').classList.add('hidden'); }
-    function saveAuthProfile() {
-      const name = document.getElementById('authNameInput').value.trim() || 'Akarsh Jain';
-      const role = document.getElementById('authRoleInput').value.trim() || 'CSM';
-      document.getElementById('userName').textContent = name;
-      document.getElementById('userRole').textContent = 'Logged in · ' + role.split(' ')[0];
-      const initials = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
-      document.getElementById('userAvatar').textContent = initials;
+
+    function switchAuthTab(mode) {
+      AUTH_MODE = mode;
+      document.getElementById('authError').classList.add('hidden');
+      document.getElementById('regNameWrap').classList.toggle('hidden', mode !== 'register');
+      document.getElementById('authSubmitBtn').textContent = mode === 'register' ? 'Create Account' : 'Sign In';
+      document.getElementById('tabLoginBtn').className = mode === 'login'
+        ? 'py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 cursor-pointer'
+        : 'py-1.5 rounded-lg text-xs font-semibold cursor-pointer';
+      document.getElementById('tabRegBtn').className = mode === 'register'
+        ? 'py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 cursor-pointer'
+        : 'py-1.5 rounded-lg text-xs font-semibold cursor-pointer';
+    }
+
+    function applyLoggedInUser(user) {
+      localStorage.setItem('ts_user', JSON.stringify(user));
+      const initials = (user.name || 'U').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      document.getElementById('userAvatar').innerHTML = initials;
+      document.getElementById('userAvatar').className = 'w-8 h-8 rounded-full bg-gradient-to-tr from-emerald-400 to-indigo-500 flex items-center justify-center text-xs font-bold text-slate-950';
+      document.getElementById('userName').textContent = user.name;
+      document.getElementById('userRole').textContent = `${user.role} · ${user.email}`;
+      document.getElementById('signOutBtn').classList.remove('hidden');
       closeAuthModal();
+    }
+
+    function signOut() {
+      localStorage.removeItem('ts_user');
+      document.getElementById('userAvatar').innerHTML = '<i data-lucide="user" class="w-4 h-4"></i>';
+      document.getElementById('userAvatar').className = 'w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-xs font-bold text-slate-200';
+      document.getElementById('userName').textContent = 'Sign In / Register';
+      document.getElementById('userRole').textContent = 'Guest · Click to login';
+      document.getElementById('signOutBtn').classList.add('hidden');
+      lucide.createIcons();
+    }
+
+    async function submitAuth() {
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const name = document.getElementById('authName').value.trim();
+      const errBox = document.getElementById('authError');
+      errBox.classList.add('hidden');
+
+      const endpoint = AUTH_MODE === 'register' ? '/api/auth/register' : '/api/auth/login';
+      const payload = AUTH_MODE === 'register' ? { name, email, password } : { email, password };
+      const resp = await fetch(endpoint, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        errBox.textContent = data.detail || 'Authentication failed';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      applyLoggedInUser(data);
+    }
+
+    async function handleGoogleCredential(response) {
+      const resp = await fetch('/api/auth/google', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ credential: response.credential }),
+      });
+      const data = await resp.json();
+      if (resp.ok) applyLoggedInUser(data);
+    }
+
+    async function initAuth() {
+      const saved = localStorage.getItem('ts_user');
+      if (saved) applyLoggedInUser(JSON.parse(saved));
+
+      const cfg = await (await fetch('/api/auth/config')).json();
+      GOOGLE_CLIENT_ID = cfg.google_client_id || '';
+      const wrap = document.getElementById('googleBtnWrap');
+      if (GOOGLE_CLIENT_ID && window.google?.accounts?.id) {
+        google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleCredential });
+        google.accounts.id.renderButton(wrap, { theme: 'filled_black', size: 'large', width: '100%' });
+      } else {
+        wrap.innerHTML = `<button onclick="document.getElementById('authError').textContent='Set a real GOOGLE_CLIENT_ID in .env to enable Google Sign-In, or use email Sign In / Register below.';document.getElementById('authError').classList.remove('hidden');" class="w-full card-inner py-2.5 text-xs font-semibold flex items-center justify-center gap-2 hover:border-emerald-400 cursor-pointer">
+          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" class="w-4 h-4" alt="Google" />
+          <span>Sign in with Google</span>
+        </button>`;
+      }
     }
 
     async function init() {
@@ -502,10 +604,12 @@
       const resp = await fetch('/api/samples');
       SAMPLES = await resp.json();
       renderComparison();
-      loadSampleView('clear_run');
+      // Pre-populate background analytics/LangGraph pages from clear_run without cluttering main Scout page
+      loadSampleView('clear_run', false);
+      setTimeout(initAuth, 300);
     }
 
-    function loadSampleView(key) {
+    function loadSampleView(key, showOnScout = true) {
       const sample = SAMPLES[key];
       if (!sample) return;
       const brief = sample.brief;
@@ -524,21 +628,26 @@
         markdown: sample.markdown,
         skills: defaultSkills,
         employers: defaultEmployers,
-        postings: [],
+        postings: sample.postings || [],
         prompt_logs: [],
         flight_path: isTexas
           ? ['intake', 'assess_clarity', 'clarify ⏸', 'plan_search', 'fetch_postings', 'tools (Adzuna)', 'analyse_batch (Send)', 'write_brief']
           : ['intake', 'assess_clarity', 'plan_search', 'fetch_postings', 'tools (Adzuna)', 'analyse_batch (Send)', 'write_brief'],
         tag: isTexas ? 'SAMPLE · ENGINEER_TEXAS_HITL' : 'SAMPLE · DATA_ANALYST_BANGALORE',
       };
-      renderActive();
+      renderActive(showOnScout);
+      if (showOnScout) showPage('scout');
     }
 
-    function renderActive() {
+    function renderActive(revealBrief = true) {
       const d = ACTIVE_DATA;
       if (!d || !d.brief) return;
       const b = d.brief;
 
+      if (revealBrief) {
+        document.getElementById('emptyScoutGuide').classList.add('hidden');
+        document.getElementById('briefPanel').classList.remove('hidden');
+      }
       document.getElementById('hitlBox').classList.add('hidden');
       document.getElementById('briefTitle').textContent = `${d.role || b.recommendations.suggested_title}${d.location ? ' · ' + d.location : ''}`;
       document.getElementById('briefSummary').textContent = b.summary;
@@ -546,7 +655,7 @@
       document.getElementById('kpiSalary').textContent = b.recommendations.salary_band;
       document.getElementById('kpiOutlook').textContent = b.hiring_outlook;
       document.getElementById('kpiRetries').textContent = `${b.run_notes.search_retries} / 2`;
-      document.getElementById('proofCount').textContent = d.postings?.length || b.run_notes.postings_analysed;
+      document.getElementById('proofCount').textContent = (d.postings && d.postings.length) ? d.postings.length : 0;
       document.getElementById('flightTag').textContent = d.tag || 'LIVE RUN';
 
       const insBox = document.getElementById('insightsList');
@@ -617,6 +726,8 @@
             </div>
           </div>`;
       }).join('') || '<p class="text-sm text-slate-400">No employer counts extracted.</p>';
+
+      renderProofVault();
     }
 
     function renderComparison() {
@@ -673,16 +784,14 @@
     async function startScout() {
       const req = document.getElementById('scoutInput').value.trim();
       if (!req) return;
+      document.getElementById('emptyScoutGuide').classList.add('hidden');
       document.getElementById('loadingBox').classList.remove('hidden');
       document.getElementById('hitlBox').classList.add('hidden');
       try {
         const resp = await fetch('/api/scout', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ request: req }),
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ request: req }),
         });
-        const data = await resp.json();
-        handleApiResponse(data);
+        handleApiResponse(await resp.json());
       } finally {
         document.getElementById('loadingBox').classList.add('hidden');
       }
@@ -694,12 +803,9 @@
       document.getElementById('loadingBox').classList.remove('hidden');
       try {
         const resp = await fetch('/api/resume', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ thread_id: CURRENT_THREAD, answer: ans }),
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ thread_id: CURRENT_THREAD, answer: ans }),
         });
-        const data = await resp.json();
-        handleApiResponse(data);
+        handleApiResponse(await resp.json());
       } finally {
         document.getElementById('loadingBox').classList.add('hidden');
       }
@@ -716,14 +822,16 @@
           .join('<span class="text-slate-500">→</span>');
       } else if (data.status === 'completed') {
         ACTIVE_DATA = { ...data, tag: 'LIVE RUN · ADZUNA + LANGGRAPH' };
-        renderActive();
+        renderActive(true);
       }
     }
 
-    function openProofVault() {
+    function renderProofVault() {
       const d = ACTIVE_DATA || {};
       const logs = d.prompt_logs || [];
-      const postings = d.postings || [];
+      const q = (document.getElementById('proofFilter')?.value || '').toLowerCase();
+      const postings = (d.postings || []).filter(p => !q || `${p.title} ${p.company} ${p.location}`.toLowerCase().includes(q));
+
       document.getElementById('promptTelemetryBox').innerHTML = logs.length
         ? `<h4 class="font-semibold text-sm mb-2">Prompt Evaluation Telemetry (${logs.length} LLM calls)</h4>
            <div class="overflow-x-auto"><table class="w-full text-xs mono text-left">
@@ -732,22 +840,18 @@
              </tr></thead>
              <tbody>${logs.map(l => `<tr class="border-b" style="border-color: var(--border-subtle);"><td class="py-1.5">${l.prompt}</td><td>${l.schema}</td><td class="text-emerald-400">${l.validation}</td><td>${l.retries}</td><td>${l.latency_ms}ms</td></tr>`).join('')}</tbody>
            </table></div>`
-        : `<p class="text-xs" style="color: var(--text-secondary);">Run a live search in Scout Workspace to inspect live Prompt Telemetry &amp; raw job postings.</p>`;
+        : '';
 
       document.getElementById('postingsTableBox').innerHTML = postings.length
-        ? `<h4 class="font-semibold text-sm mb-2">Raw Job Postings (${postings.length})</h4>
+        ? `<h4 class="font-semibold text-sm mb-2">Verified Raw Job Postings (${postings.length})</h4>
            <div class="overflow-x-auto"><table class="w-full text-xs text-left">
              <thead><tr class="border-b mono" style="border-color: var(--border-subtle); color: var(--text-secondary);">
-               <th class="py-2">Title</th><th>Company</th><th>Location</th><th>Salary</th><th>Link</th>
+               <th class="py-2">Title</th><th>Company</th><th>Location</th><th>Salary</th><th>Source</th><th>Link</th>
              </tr></thead>
-             <tbody>${postings.map(p => `<tr class="border-b" style="border-color: var(--border-subtle);"><td class="py-1.5 font-medium">${p.title}</td><td>${p.company}</td><td>${p.location}</td><td>${p.salary_min || '—'}</td><td>${p.url ? `<a href="${p.url}" target="_blank" class="text-emerald-400 underline">Open</a>` : '—'}</td></tr>`).join('')}</tbody>
+             <tbody>${postings.map(p => `<tr class="border-b" style="border-color: var(--border-subtle);"><td class="py-2 font-medium">${p.title}</td><td>${p.company}</td><td>${p.location}</td><td>${p.salary_min ? `${p.salary_min} ${p.salary_currency || ''}` : 'Not disclosed'}</td><td class="mono">${p.source}</td><td>${p.url ? `<a href="${p.url}" target="_blank" class="text-emerald-400 underline">Open</a>` : '—'}</td></tr>`).join('')}</tbody>
            </table></div>`
-        : '';
-      document.getElementById('proofModal').classList.remove('hidden');
-      lucide.createIcons();
+        : `<p class="text-xs" style="color: var(--text-secondary);">No raw postings match or loaded yet. Run a search in Dashboard &amp; Scout or select a sample run.</p>`;
     }
-
-    function closeProofVault() { document.getElementById('proofModal').classList.add('hidden'); }
 
     function downloadActive(ext) {
       if (!ACTIVE_DATA) return;

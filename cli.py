@@ -38,7 +38,10 @@ def run_cli(request: str, out_dir: str | None = None) -> None:
         out_path.mkdir(parents=True, exist_ok=True)
         (out_path / "brief.md").write_text(md, encoding="utf-8")
         (out_path / "brief.json").write_text(brief.model_dump_json(indent=2), encoding="utf-8")
-        print(f"\n[Scout] Saved brief.md and brief.json to {out_path}")
+        (out_path / "postings.json").write_text(
+            json.dumps(result.get("postings", []), indent=2), encoding="utf-8"
+        )
+        print(f"\n[Scout] Saved brief.md, brief.json, and postings.json to {out_path}")
 
 
 if __name__ == "__main__":

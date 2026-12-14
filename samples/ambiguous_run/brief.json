@@ -1,48 +1,48 @@
 {
-  "summary": "The talent market for Software Engineers in Austin, Texas shows strong hiring volume with 30 relevant postings analysed. Compensation is competitive with a median salary of $160,361.",
+  "summary": "The talent market for Software Engineers in Austin, Texas shows steady demand backed by 30 analyzed postings with fully disclosed salaries. Major tech employers like Elastic and Oracle are actively hiring, creating a competitive environment for specialized technical skills.",
   "insights": [
     {
       "category": "Demand & Volume",
-      "finding": "High hiring demand with 30 total relevant postings and 28 posted in the recent 14 days.",
+      "finding": "Strong local hiring volume with 30 relevant postings analyzed, of which 27 are from the last 14 days, led by employers such as Elastic and Oracle Corporation.",
       "confidence": "High",
       "supporting_postings": 30
     },
     {
       "category": "Compensation",
-      "finding": "The median salary is $160,361, with a 25th percentile of $128,789 and a 75th percentile of $195,051 across all disclosed roles.",
+      "finding": "Salaries are fully disclosed across all analyzed postings, with a median of $160,361, a 25th percentile of $126,806, and a 75th percentile reaching $200,000.",
       "confidence": "High",
       "supporting_postings": 30
     },
     {
       "category": "Skills",
-      "finding": "C++ and Linux are the most frequently requested technical skills, appearing in 4 postings each.",
+      "finding": "Top requested technical skills include C++ (5 postings), Elasticsearch (4 postings), Python (3 postings), and Linux (3 postings).",
       "confidence": "Medium",
-      "supporting_postings": 4
+      "supporting_postings": 13
     }
   ],
   "recommendations": {
     "suggested_title": "Software Engineer",
-    "salary_band": "$128,000 - $195,000 USD per year",
+    "salary_band": "$126,806 - $200,000 USD annually",
     "top_skills": [
       "C++",
-      "Linux",
+      "Elasticsearch",
       "Python",
-      "C",
+      "Linux",
       "Java"
     ]
   },
-  "hiring_outlook": "Favourable",
-  "outlook_reason": "Strong market volume with robust salary offerings makes it favourable to attract qualified talent.",
+  "hiring_outlook": "Competitive",
+  "outlook_reason": "High active volume from major tech employers and specific technical skill requirements create a competitive hiring landscape.",
   "run_notes": {
     "questions_asked": [
-      "What specific type of engineer are you looking to hire (e.g., Software, Civil, Mechanical)?",
-      "Which city or specific region in Texas should the search target?"
+      "What specific type of engineering role are you hiring for (e.g., Software, Civil, Mechanical)?",
+      "Which city or region within Texas are you targeting for this position?"
     ],
     "user_answers": "Software Engineer in Austin, Texas",
     "postings_analysed": 30,
     "search_retries": 0,
     "assumptions": [
-      "Currency is assumed to be USD based on the Austin, Texas location."
+      "Compensation figures are annualized in USD based on standard market disclosures."
     ]
   }
 }
