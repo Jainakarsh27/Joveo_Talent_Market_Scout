@@ -128,6 +128,18 @@ def index():
     return FileResponse(STATIC_DIR / "index.html")
 
 
+@app.get("/api/health")
+def health():
+    llm_ok = bool(os.getenv("OPENAI_API_KEY") or os.getenv("GEMINI_API_KEY") or os.getenv("ANTHROPIC_API_KEY"))
+    adzuna_ok = bool(os.getenv("ADZUNA_APP_ID") and os.getenv("ADZUNA_APP_KEY"))
+    return {
+        "status": "ok",
+        "llm_configured": llm_ok,
+        "gemini_model": os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
+        "adzuna_configured": adzuna_ok,
+    }
+
+
 @app.get("/api/auth/config")
 def auth_config():
     cid = os.getenv("GOOGLE_CLIENT_ID", "").strip()
@@ -250,26 +262,29 @@ NODE_LABELS = {
 def _sse_stream(input_obj: Any, thread_id: str):
     config = {"configurable": {"thread_id": thread_id}}
     yield f"data: {json.dumps({'type': 'start', 'thread_id': thread_id})}\n\n"
-    for chunk in GRAPH.stream(input_obj, config=config, stream_mode="updates"):
-        for node_name in chunk.keys():
-            if node_name == "__interrupt__":
-                continue
-            payload = {
-                "type": "node",
-                "node": node_name,
-                "label": NODE_LABELS.get(node_name, node_name),
-            }
-            yield f"data: {json.dumps(payload)}\n\n"
+    try:
+        for chunk in GRAPH.stream(input_obj, config=config, stream_mode="updates"):
+            for node_name in chunk.keys():
+                if node_name == "__interrupt__":
+                    continue
+                payload = {
+                    "type": "node",
+                    "node": node_name,
+                    "label": NODE_LABELS.get(node_name, node_name),
+                }
+                yield f"data: {json.dumps(payload)}\n\n"
 
-    # Inspect final checkpointed state
-    state_snap = GRAPH.get_state(config)
-    vals = dict(state_snap.values)
-    if state_snap.tasks and any(t.interrupts for t in state_snap.tasks):
-        intr = [t.interrupts[0] for t in state_snap.tasks if t.interrupts][0]
-        vals["__interrupt__"] = [intr]
-    final_payload = _serialize_run(vals, thread_id)
-    final_payload["type"] = "final"
-    yield f"data: {json.dumps(final_payload)}\n\n"
+        # Inspect final checkpointed state
+        state_snap = GRAPH.get_state(config)
+        vals = dict(state_snap.values)
+        if state_snap.tasks and any(t.interrupts for t in state_snap.tasks):
+            intr = [t.interrupts[0] for t in state_snap.tasks if t.interrupts][0]
+            vals["__interrupt__"] = [intr]
+        final_payload = _serialize_run(vals, thread_id)
+        final_payload["type"] = "final"
+        yield f"data: {json.dumps(final_payload)}\n\n"
+    except Exception as exc:
+        yield f"data: {json.dumps({'type': 'error', 'detail': str(exc)})}\n\n"
 
 
 @app.post("/api/scout/stream")
