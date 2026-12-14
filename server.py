@@ -26,6 +26,7 @@ GRAPH = build_graph()
 STATIC_DIR = Path(__file__).parent / "static"
 SAMPLES_DIR = Path(__file__).parent / "samples"
 USERS_DB: dict[str, dict[str, str]] = {}
+USER_HISTORY: dict[str, list[dict[str, Any]]] = {}
 
 if STATIC_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
@@ -54,6 +55,11 @@ class LoginRequest(BaseModel):
 
 class GoogleAuthRequest(BaseModel):
     credential: str
+
+
+class SaveRunRequest(BaseModel):
+    email: str
+    run_data: dict[str, Any]
 
 
 def _hash_password(password: str, salt: str) -> str:
@@ -176,6 +182,22 @@ def google_login(body: GoogleAuthRequest):
         }
     except Exception as exc:
         raise HTTPException(status_code=401, detail=f"Google token verification failed: {exc}")
+
+
+@app.get("/api/history")
+def get_user_history(email: str):
+    return {"runs": USER_HISTORY.get(email.strip().lower(), [])}
+
+
+@app.post("/api/history")
+def save_user_history(body: SaveRunRequest):
+    em = body.email.strip().lower()
+    if not em:
+        raise HTTPException(status_code=400, detail="Email required")
+    runs = USER_HISTORY.setdefault(em, [])
+    runs.insert(0, body.run_data)
+    USER_HISTORY[em] = runs[:20]
+    return {"saved": len(USER_HISTORY[em])}
 
 
 @app.get("/api/samples")

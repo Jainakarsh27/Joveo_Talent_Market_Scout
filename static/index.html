@@ -10,34 +10,55 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
+    /* Theme 1 (Default): Obsidian Violet — deep charcoal-violet with soft radial aura + subtle grid */
     :root {
-      --bg-body: #090D16;
-      --bg-sidebar: #0D121F;
-      --bg-nav: rgba(13, 18, 31, 0.92);
-      --bg-card: #121826;
-      --bg-card-inner: #182032;
-      --border-subtle: #232E47;
-      --text-primary: #F1F5F9;
-      --text-secondary: #94A3B8;
+      --bg-body: #110F1A;
+      --bg-gradient: radial-gradient(circle at 18% 12%, rgba(139, 92, 246, 0.16), transparent 40%),
+                     radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.12), transparent 42%),
+                     linear-gradient(180deg, #110F1A 0%, #161322 100%);
+      --bg-sidebar: rgba(20, 17, 32, 0.94);
+      --bg-nav: rgba(20, 17, 32, 0.88);
+      --bg-card: rgba(27, 23, 43, 0.92);
+      --bg-card-inner: rgba(36, 31, 56, 0.92);
+      --border-subtle: #322B4D;
+      --text-primary: #F5F3FF;
+      --text-secondary: #A59EC4;
     }
-    html.light-theme {
-      --bg-body: #EAF3FF;
-      --bg-sidebar: #E2EEFF;
-      --bg-nav: rgba(234, 243, 255, 0.92);
-      --bg-card: rgba(247, 251, 255, 0.94);
-      --bg-card-inner: #DCEBFF;
-      --border-subtle: #BFDBFE;
-      --text-primary: #0F172A;
-      --text-secondary: #334155;
+    /* Theme 2: Warm Sandstone (Editorial Light Cream + Terracotta/Emerald) */
+    html.theme-sandstone {
+      --bg-body: #FAF7F2;
+      --bg-gradient: radial-gradient(circle at 15% 15%, rgba(249, 115, 22, 0.08), transparent 42%),
+                     radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.08), transparent 45%),
+                     linear-gradient(135deg, #FAF7F2 0%, #F3EDE2 100%);
+      --bg-sidebar: #F4EFE6;
+      --bg-nav: rgba(250, 247, 242, 0.92);
+      --bg-card: rgba(255, 255, 255, 0.92);
+      --bg-card-inner: #F7F3EB;
+      --border-subtle: #E2D9C8;
+      --text-primary: #1C1917;
+      --text-secondary: #57534E;
     }
-    html.light-theme body {
-      background: linear-gradient(135deg, #E8F2FF 0%, #E6FAFC 50%, #EDE9FE 100%);
+    /* Theme 3: Emerald Aurora (Forest Slate + Gold/Teal) */
+    html.theme-aurora {
+      --bg-body: #0B1615;
+      --bg-gradient: radial-gradient(circle at 20% 10%, rgba(20, 184, 166, 0.18), transparent 42%),
+                     radial-gradient(circle at 80% 85%, rgba(245, 158, 11, 0.12), transparent 42%),
+                     linear-gradient(180deg, #0B1615 0%, #10201E 100%);
+      --bg-sidebar: rgba(13, 25, 23, 0.95);
+      --bg-nav: rgba(13, 25, 23, 0.9);
+      --bg-card: rgba(18, 34, 32, 0.92);
+      --bg-card-inner: rgba(24, 45, 42, 0.92);
+      --border-subtle: #254440;
+      --text-primary: #ECFDF5;
+      --text-secondary: #8FB3AD;
     }
     body {
       background-color: var(--bg-body);
+      background-image: var(--bg-gradient);
+      background-attachment: fixed;
       color: var(--text-primary);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      transition: background-color 0.25s ease, color 0.25s ease;
+      transition: background 0.3s ease, color 0.25s ease;
     }
     .mono { font-family: 'JetBrains Mono', monospace; }
     .sidebar { background-color: var(--bg-sidebar); border-right: 1px solid var(--border-subtle); }
@@ -98,6 +119,16 @@
         </nav>
       </div>
 
+      <!-- Saved User Searches (Unlocked after Sign In) -->
+      <div>
+        <div class="mono text-[10px] uppercase tracking-widest px-2 mb-2" style="color: var(--text-secondary);">Your Saved Searches</div>
+        <div id="savedSearchesList" class="space-y-1 px-1">
+          <button onclick="openAuthModal('login')" class="w-full card-inner p-2.5 text-left text-[11px] hover:border-emerald-400 transition cursor-pointer" style="color: var(--text-secondary);">
+            🔒 Sign in to save &amp; reload your searches
+          </button>
+        </div>
+      </div>
+
       <!-- Saved Sample Runs -->
       <div>
         <div class="mono text-[10px] uppercase tracking-widest px-2 mb-2" style="color: var(--text-secondary);">Inspect Sample Runs</div>
@@ -136,9 +167,9 @@
 
         <div class="flex items-center gap-3">
           <span id="utcClock" class="hidden md:inline-block mono text-xs px-3 py-1.5 rounded-lg card-inner" style="color: var(--text-secondary);"></span>
-          <button onclick="toggleTheme()" class="card-inner px-3.5 py-1.5 text-xs font-semibold hover:border-emerald-400 transition flex items-center gap-2 cursor-pointer">
-            <i data-lucide="sun" class="w-3.5 h-3.5"></i>
-            <span id="themeLabel">Light Export</span>
+          <button onclick="cycleTheme()" class="card-inner px-3.5 py-1.5 text-xs font-semibold hover:border-emerald-400 transition flex items-center gap-2 cursor-pointer">
+            <i data-lucide="palette" class="w-3.5 h-3.5 text-violet-400"></i>
+            <span id="themeLabel">Theme: Obsidian Violet</span>
           </button>
           <button onclick="openAuthModal('login')" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">
             Sign In
@@ -322,17 +353,18 @@
       </section>
 
       <!-- ================================================================ -->
-      <!-- PAGE 3: MARKET COMPARISON                                        -->
+      <!-- PAGE 3: MARKET COMPARISON (Dynamic Any Place vs Any Place)       -->
       <!-- ================================================================ -->
       <section id="page-compare" class="hidden card p-6 sm:p-8">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
           <div>
-            <p class="mono text-xs tracking-widest uppercase" style="color: var(--text-secondary);">MARKET COMPARISON · REAL ADZUNA SAMPLES</p>
-            <h2 class="text-xl font-bold mt-1">India (Bangalore · Data Analyst) vs US (Austin, TX · Software Engineer)</h2>
+            <p class="mono text-xs tracking-widest uppercase" style="color: var(--text-secondary);">MARKET COMPARISON · DYNAMIC WORKSPACE</p>
+            <h2 id="compareHeading" class="text-xl font-bold mt-1">Compare Any Two Markets Side-by-Side</h2>
           </div>
-          <div class="flex items-center gap-4 text-xs font-medium">
-            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Bangalore (IN)</span>
-            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span> Austin, TX (US)</span>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <select id="compareSelectA" onchange="renderComparison()" class="card-inner px-3 py-2 text-xs font-medium focus:outline-none"></select>
+            <span class="mono text-slate-400">vs</span>
+            <select id="compareSelectB" onchange="renderComparison()" class="card-inner px-3 py-2 text-xs font-medium focus:outline-none"></select>
           </div>
         </div>
 
@@ -349,8 +381,8 @@
                 <thead>
                   <tr class="border-b mono text-[11px] uppercase" style="border-color: var(--border-subtle); color: var(--text-secondary);">
                     <th class="py-2.5 pr-3">Metric</th>
-                    <th class="py-2.5 px-3">Bangalore (Data Analyst)</th>
-                    <th class="py-2.5 pl-3">Austin, TX (Software Eng)</th>
+                    <th id="compColA" class="py-2.5 px-3 text-emerald-400">Market A</th>
+                    <th id="compColB" class="py-2.5 pl-3 text-orange-400">Market B</th>
                   </tr>
                 </thead>
                 <tbody id="compareTableBody" class="divide-y" style="border-color: var(--border-subtle);"></tbody>
@@ -493,15 +525,27 @@
     let CURRENT_THREAD = null;
     let AUTH_MODE = 'login';
     let GOOGLE_CLIENT_ID = '';
+    let CURRENT_USER = null;
+    let SAVED_RUNS = [];
+
+    const THEMES = [
+      { cls: '', label: 'Theme: Obsidian Violet' },
+      { cls: 'theme-sandstone', label: 'Theme: Warm Sandstone' },
+      { cls: 'theme-aurora', label: 'Theme: Emerald Aurora' },
+    ];
+    let THEME_IDX = 0;
 
     function updateClock() {
       document.getElementById('utcClock').textContent = new Date().toISOString().slice(11, 19) + ' UTC';
     }
     setInterval(updateClock, 1000);
 
-    function toggleTheme() {
-      const isLight = document.documentElement.classList.toggle('light-theme');
-      document.getElementById('themeLabel').textContent = isLight ? 'Dark Cockpit' : 'Light Export';
+    function cycleTheme() {
+      const html = document.documentElement;
+      if (THEMES[THEME_IDX].cls) html.classList.remove(THEMES[THEME_IDX].cls);
+      THEME_IDX = (THEME_IDX + 1) % THEMES.length;
+      if (THEMES[THEME_IDX].cls) html.classList.add(THEMES[THEME_IDX].cls);
+      document.getElementById('themeLabel').textContent = THEMES[THEME_IDX].label;
     }
 
     function showPage(pageId) {
@@ -535,7 +579,8 @@
         : 'py-1.5 rounded-lg text-xs font-semibold cursor-pointer';
     }
 
-    function applyLoggedInUser(user) {
+    async function applyLoggedInUser(user) {
+      CURRENT_USER = user;
       localStorage.setItem('ts_user', JSON.stringify(user));
       const initials = (user.name || 'U').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
       document.getElementById('userAvatar').innerHTML = initials;
@@ -544,16 +589,78 @@
       document.getElementById('userRole').textContent = `${user.role} · ${user.email}`;
       document.getElementById('signOutBtn').classList.remove('hidden');
       closeAuthModal();
+      await loadUserHistory();
     }
 
     function signOut() {
+      CURRENT_USER = null;
+      SAVED_RUNS = [];
       localStorage.removeItem('ts_user');
       document.getElementById('userAvatar').innerHTML = '<i data-lucide="user" class="w-4 h-4"></i>';
       document.getElementById('userAvatar').className = 'w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-xs font-bold text-slate-200';
       document.getElementById('userName').textContent = 'Sign In / Register';
       document.getElementById('userRole').textContent = 'Guest · Click to login';
       document.getElementById('signOutBtn').classList.add('hidden');
+      renderSavedSearches();
+      populateCompareDropdowns();
       lucide.createIcons();
+    }
+
+    async function loadUserHistory() {
+      if (!CURRENT_USER?.email) return;
+      const resp = await fetch(`/api/history?email=${encodeURIComponent(CURRENT_USER.email)}`);
+      const data = await resp.json();
+      SAVED_RUNS = data.runs || [];
+      renderSavedSearches();
+      populateCompareDropdowns();
+    }
+
+    async function saveRunToAccount(runObj) {
+      if (!CURRENT_USER?.email) return;
+      const slim = {
+        label: `${runObj.role || runObj.brief.recommendations.suggested_title}${runObj.location ? ' · ' + runObj.location : ''}`,
+        ...runObj,
+      };
+      SAVED_RUNS.unshift(slim);
+      SAVED_RUNS = SAVED_RUNS.slice(0, 20);
+      renderSavedSearches();
+      populateCompareDropdowns();
+      await fetch('/api/history', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: CURRENT_USER.email, run_data: slim }),
+      });
+    }
+
+    function renderSavedSearches() {
+      const box = document.getElementById('savedSearchesList');
+      if (!CURRENT_USER) {
+        box.innerHTML = `<button onclick="openAuthModal('login')" class="w-full card-inner p-2.5 text-left text-[11px] hover:border-emerald-400 transition cursor-pointer" style="color: var(--text-secondary);">
+          🔒 Sign in to save &amp; reload your searches
+        </button>`;
+        return;
+      }
+      if (!SAVED_RUNS.length) {
+        box.innerHTML = `<div class="px-2 text-[11px]" style="color: var(--text-secondary);">No saved searches yet. Run a query to auto-save it here.</div>`;
+        return;
+      }
+      box.innerHTML = SAVED_RUNS.map((r, idx) => `
+        <button onclick="loadSavedRun(${idx})" class="side-link text-xs">
+          <i data-lucide="bookmark" class="w-3.5 h-3.5 text-violet-400 shrink-0"></i>
+          <span class="truncate">${r.label}</span>
+        </button>`).join('');
+      lucide.createIcons();
+    }
+
+    function loadSavedRun(idx) {
+      const r = SAVED_RUNS[idx];
+      if (!r) return;
+      ACTIVE_DATA = { ...r, tag: 'SAVED SEARCH · ' + (CURRENT_USER?.name || 'USER').toUpperCase() };
+      LIVE_NODES = new Set(['intake', 'assess_clarity', 'plan_search', 'fetch_postings', 'analyse_batch', 'write_brief']);
+      if (r.brief?.run_notes?.questions_asked?.length) LIVE_NODES.add('clarify');
+      renderLiveGraph(null, null);
+      renderActive(true);
+      showPage('scout');
     }
 
     async function submitAuth() {
@@ -609,6 +716,7 @@
       updateClock();
       const resp = await fetch('/api/samples');
       SAMPLES = await resp.json();
+      populateCompareDropdowns();
       renderComparison();
       // Pre-populate background analytics/LangGraph pages from clear_run without cluttering main Scout page
       loadSampleView('clear_run', false);
@@ -748,16 +856,55 @@
       lucide.createIcons();
     }
 
+    function getComparableDatasets() {
+      const list = [];
+      if (SAMPLES.clear_run?.brief) {
+        list.push({ id: 'sample_blr', label: 'Bangalore · Data Analyst (Sample)', brief: SAMPLES.clear_run.brief });
+      }
+      if (SAMPLES.ambiguous_run?.brief) {
+        list.push({ id: 'sample_tx', label: 'Austin, TX · Software Engineer (Sample)', brief: SAMPLES.ambiguous_run.brief });
+      }
+      if (ACTIVE_DATA?.brief && ACTIVE_DATA.tag?.startsWith('LIVE')) {
+        list.push({ id: 'active_live', label: `${ACTIVE_DATA.role} · ${ACTIVE_DATA.location} (Current Live)`, brief: ACTIVE_DATA.brief });
+      }
+      SAVED_RUNS.forEach((r, i) => {
+        if (r.brief) list.push({ id: `saved_${i}`, label: `${r.label} (Saved)`, brief: r.brief });
+      });
+      return list;
+    }
+
+    function populateCompareDropdowns() {
+      const items = getComparableDatasets();
+      const selA = document.getElementById('compareSelectA');
+      const selB = document.getElementById('compareSelectB');
+      if (!selA || !selB || !items.length) return;
+      const opts = items.map((it, i) => `<option value="${i}">${it.label}</option>`).join('');
+      selA.innerHTML = opts;
+      selB.innerHTML = opts;
+      selA.value = '0';
+      selB.value = items.length > 1 ? '1' : '0';
+      renderComparison();
+    }
+
     function renderComparison() {
-      const blr = SAMPLES.clear_run?.brief;
-      const tex = SAMPLES.ambiguous_run?.brief;
-      if (!blr || !tex) return;
+      const items = getComparableDatasets();
+      const idxA = parseInt(document.getElementById('compareSelectA')?.value || '0', 10);
+      const idxB = parseInt(document.getElementById('compareSelectB')?.value || '1', 10);
+      const itemA = items[idxA] || items[0];
+      const itemB = items[idxB] || items[1] || items[0];
+      if (!itemA || !itemB) return;
+
+      const aBrief = itemA.brief;
+      const bBrief = itemB.brief;
+      document.getElementById('compareHeading').textContent = `${itemA.label} vs ${itemB.label}`;
+      document.getElementById('compColA').textContent = itemA.label;
+      document.getElementById('compColB').textContent = itemB.label;
 
       const metrics = [
-        { label: 'Postings', a: blr.run_notes.postings_analysed, b: tex.run_notes.postings_analysed },
-        { label: 'Insights', a: blr.insights.length, b: tex.insights.length },
-        { label: 'Top Skills', a: blr.recommendations.top_skills.length, b: tex.recommendations.top_skills.length },
-        { label: 'HITL Questions', a: blr.run_notes.questions_asked.length, b: tex.run_notes.questions_asked.length },
+        { label: 'Postings', a: aBrief.run_notes.postings_analysed, b: bBrief.run_notes.postings_analysed },
+        { label: 'Insights', a: aBrief.insights.length, b: bBrief.insights.length },
+        { label: 'Top Skills', a: aBrief.recommendations.top_skills.length, b: bBrief.recommendations.top_skills.length },
+        { label: 'Retries', a: aBrief.run_notes.search_retries, b: bBrief.run_notes.search_retries },
       ];
       const maxVal = Math.max(...metrics.flatMap(m => [m.a, m.b]), 1);
       document.getElementById('groupedChart').innerHTML = metrics.map(m => {
@@ -780,11 +927,11 @@
       }).join('');
 
       const rows = [
-        ['Clarify Pause', 'Skipped (clear role & city)', `Paused -> ${tex.run_notes.user_answers}`],
-        ['Postings Analysed', blr.run_notes.postings_analysed, tex.run_notes.postings_analysed],
-        ['Salary Band', blr.recommendations.salary_band, tex.recommendations.salary_band],
-        ['Top 3 Skills', blr.recommendations.top_skills.slice(0, 3).join(', '), tex.recommendations.top_skills.slice(0, 3).join(', ')],
-        ['Hiring Outlook', blr.hiring_outlook, tex.hiring_outlook],
+        ['Clarify Pause', aBrief.run_notes.questions_asked.length ? `Paused -> ${aBrief.run_notes.user_answers}` : 'Skipped (clear)', bBrief.run_notes.questions_asked.length ? `Paused -> ${bBrief.run_notes.user_answers}` : 'Skipped (clear)'],
+        ['Postings Analysed', aBrief.run_notes.postings_analysed, bBrief.run_notes.postings_analysed],
+        ['Salary Band', aBrief.recommendations.salary_band, bBrief.recommendations.salary_band],
+        ['Top 3 Skills', aBrief.recommendations.top_skills.slice(0, 3).join(', '), bBrief.recommendations.top_skills.slice(0, 3).join(', ')],
+        ['Hiring Outlook', aBrief.hiring_outlook, bBrief.hiring_outlook],
       ];
       document.getElementById('compareTableBody').innerHTML = rows.map(([m, a, b]) => `
         <tr>
@@ -878,6 +1025,8 @@
       box.appendChild(pill);
     }
 
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
     async function streamEndpoint(url, payload, resetSteps = true) {
       document.getElementById('emptyScoutGuide').classList.add('hidden');
       document.getElementById('loadingBox').classList.remove('hidden');
@@ -917,8 +1066,9 @@
               document.getElementById('liveStepLabel').textContent = evt.label;
               renderLiveGraph(NEXT_EXPECTED, null);
               appendLivePill(evt.node, false);
+              await sleep(450);
             } else if (evt.type === 'final') {
-              handleApiResponse(evt);
+              await handleApiResponse(evt);
             }
           }
         }
@@ -951,7 +1101,7 @@
       await streamEndpoint('/api/resume/stream', { thread_id: CURRENT_THREAD, answer: orig }, false);
     }
 
-    function handleApiResponse(data) {
+    async function handleApiResponse(data) {
       if (data.status === 'interrupted') {
         CURRENT_THREAD = data.thread_id;
         renderLiveGraph(null, 'clarify');
@@ -968,6 +1118,8 @@
         ACTIVE_DATA = { ...data, tag: 'LIVE RUN · ADZUNA + LANGGRAPH' };
         renderLiveGraph(null, null);
         renderActive(true);
+        populateCompareDropdowns();
+        await saveRunToAccount(ACTIVE_DATA);
       }
     }
 

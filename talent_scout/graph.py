@@ -21,7 +21,7 @@ from talent_scout.state import AgentState, BatchState
 from talent_scout.tools import search_jobs_api
 
 BATCH_SIZE = 50
-MIN_POSTINGS_THRESHOLD = 10
+MIN_POSTINGS_THRESHOLD = 15
 MAX_RETRIES = 2
 
 
