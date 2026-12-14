@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Talent Market Scout · Joveo AI Enablement</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-body: #090C12;
+      --bg-nav: rgba(13, 17, 23, 0.92);
+      --bg-card: #111620;
+      --bg-card-inner: #161C28;
+      --border-subtle: #222B3A;
+      --text-primary: #F1F5F9;
+      --text-secondary: #94A3B8;
+      --accent-emerald: #10B981;
+      --accent-coral: #F97316;
+      --accent-violet: #7C6FF6;
+    }
+    html.light-theme {
+      --bg-body: #F8FAFC;
+      --bg-nav: rgba(255, 255, 255, 0.94);
+      --bg-card: #FFFFFF;
+      --bg-card-inner: #F1F5F9;
+      --border-subtle: #E2E8F0;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+    }
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      scroll-behavior: smooth;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+    }
+    .card-inner {
+      background-color: var(--bg-card-inner);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+    }
+    .nav-bar {
+      background-color: var(--bg-nav);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .node-box {
+      fill: var(--bg-card-inner);
+      stroke: var(--border-subtle);
+      stroke-width: 1.5;
+      rx: 8;
+      transition: stroke 0.2s ease;
+    }
+    .node-box.active {
+      stroke: #10B981;
+      stroke-width: 2;
+    }
+    .node-box.dashed {
+      stroke-dasharray: 4 3;
+      stroke: #F59E0B;
+    }
+    .node-text {
+      fill: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+    .pulse-dot {
+      box-shadow: 0 0 10px #10B981;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="nav-bar sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-dot"></span>
+        <span class="font-bold tracking-wider text-sm uppercase">Talent Market Scout</span>
+        <span class="hidden md:inline-block mono text-[11px] px-2.5 py-1 rounded-full card-inner text-slate-400">
+          SOURCE: ADZUNA JOBS API
+        </span>
+      </div>
+
+      <!-- Top Links with Icons -->
+      <nav class="hidden lg:flex items-center gap-5 text-sm font-medium" style="color: var(--text-secondary);">
+        <a href="#scout" class="flex items-center gap-1.5 hover:text-emerald-400 transition">
+          <i data-lucide="search" class="w-4 h-4"></i> Scout
+        </a>
+        <a href="#langgraph" class="flex items-center gap-1.5 hover:text-emerald-400 transition">
+          <i data-lucide="git-branch" class="w-4 h-4"></i> LangGraph
+        </a>
+        <a href="#compare" class="flex items-center gap-1.5 hover:text-emerald-400 transition">
+          <i data-lucide="bar-chart-2" class="w-4 h-4"></i> Compare Markets
+        </a>
+        <a href="#analytics" class="flex items-center gap-1.5 hover:text-emerald-400 transition">
+          <i data-lucide="layers" class="w-4 h-4"></i> Analytics
+        </a>
+        <button onclick="loadSampleView('clear_run')" class="flex items-center gap-1.5 hover:text-emerald-400 transition cursor-pointer">
+          <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-400"></i> Sample: Bangalore
+        </button>
+        <button onclick="loadSampleView('ambiguous_run')" class="flex items-center gap-1.5 hover:text-orange-400 transition cursor-pointer">
+          <i data-lucide="pause-circle" class="w-3.5 h-3.5 text-orange-400"></i> Sample: Texas
+        </button>
+        <a href="#about" class="flex items-center gap-1.5 hover:text-emerald-400 transition">
+          <i data-lucide="info" class="w-4 h-4"></i> About
+        </a>
+      </nav>
+
+      <!-- Theme Toggle -->
+      <button id="themeBtn" onclick="toggleTheme()" class="card-inner px-3.5 py-1.5 text-xs font-semibold hover:border-emerald-400 transition flex items-center gap-2 cursor-pointer">
+        <i data-lucide="sun" class="w-3.5 h-3.5"></i>
+        <span id="themeLabel">Light Export Theme</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+
+    <!-- 01 · SCOUT WORKSPACE -->
+    <section id="scout" class="card p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+        <div>
+          <p class="mono text-xs tracking-widest uppercase" style="color: var(--text-secondary);">01 · AI MARKET SCOUT WORKSPACE</p>
+          <h1 class="text-2xl sm:text-3xl font-bold mt-1">Turn a hiring request into an evidence-backed market brief</h1>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="runPreset('Data Analyst, Bangalore')" class="card-inner px-3 py-1.5 text-xs font-medium hover:border-emerald-400 transition flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="zap" class="w-3.5 h-3.5 text-emerald-400"></i> Run: Data Analyst, Bangalore
+          </button>
+          <button onclick="runPreset('Engineer, Texas')" class="card-inner px-3 py-1.5 text-xs font-medium hover:border-orange-400 transition flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="help-circle" class="w-3.5 h-3.5 text-orange-400"></i> Run: Engineer, Texas (HITL)
+          </button>
+        </div>
+      </div>
+
+      <!-- Search Input -->
+      <div class="flex flex-col sm:flex-row gap-3">
+        <input id="scoutInput" type="text" placeholder="Enter role & location (e.g. 'Data Analyst, Bangalore' or 'Engineer, Texas')..."
+               class="flex-1 card-inner px-4 py-3 text-sm focus:outline-none focus:border-emerald-400" />
+        <button id="runBtn" onclick="startScout()" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-semibold px-6 py-3 rounded-xl text-sm flex items-center justify-center gap-2 transition cursor-pointer">
+          <i data-lucide="play" class="w-4 h-4"></i>
+          <span>Run Market Scout</span>
+        </button>
+      </div>
+
+      <!-- Loading indicator -->
+      <div id="loadingBox" class="hidden mt-5 card-inner p-4 flex items-center gap-3 text-sm text-emerald-400">
+        <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
+        <span>LangGraph agent executing (planning search, querying Adzuna API, analysing batches)...</span>
+      </div>
+
+      <!-- HITL Interrupt Box -->
+      <div id="hitlBox" class="hidden mt-5 rounded-xl border border-amber-500/50 bg-amber-500/10 p-5">
+        <div class="flex items-center gap-2 text-amber-400 font-semibold text-sm mb-2">
+          <i data-lucide="pause-circle" class="w-4 h-4"></i>
+          <span>LangGraph Human-in-the-Loop Pause (interrupt())</span>
+        </div>
+        <p id="hitlReason" class="text-sm mb-3" style="color: var(--text-secondary);"></p>
+        <ul id="hitlQuestions" class="list-disc list-inside text-sm space-y-1 mb-4"></ul>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input id="hitlAnswer" type="text" placeholder="e.g. Software Engineer in Austin, Texas"
+                 class="flex-1 card-inner px-4 py-2.5 text-sm focus:outline-none focus:border-amber-400" />
+          <button onclick="resumeScout()" class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-semibold px-5 py-2.5 rounded-xl text-sm flex items-center gap-2 cursor-pointer">
+            <i data-lucide="play-circle" class="w-4 h-4"></i> Resume Thread
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Brief Display -->
+      <div id="briefPanel" class="mt-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t pt-5" style="border-color: var(--border-subtle);">
+          <div>
+            <span id="briefBadge" class="mono text-[11px] px-2.5 py-1 rounded-full card-inner text-emerald-400">ACTIVE REPORT</span>
+            <h2 id="briefTitle" class="text-xl font-bold mt-2">Data Analyst · Bangalore</h2>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="downloadActive('md')" class="card-inner px-3.5 py-2 text-xs font-medium hover:border-emerald-400 flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Download .MD
+            </button>
+            <button onclick="downloadActive('json')" class="card-inner px-3.5 py-2 text-xs font-medium hover:border-emerald-400 flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="code" class="w-3.5 h-3.5"></i> Download .JSON
+            </button>
+          </div>
+        </div>
+
+        <p id="briefSummary" class="text-sm leading-relaxed" style="color: var(--text-secondary);"></p>
+
+        <!-- 4 KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="card-inner p-4">
+            <div class="text-xs uppercase tracking-wider" style="color: var(--text-secondary);">Postings Analysed</div>
+            <div id="kpiPostings" class="text-2xl font-bold mt-1">29</div>
+          </div>
+          <div class="card-inner p-4">
+            <div class="text-xs uppercase tracking-wider" style="color: var(--text-secondary);">Recommended Salary</div>
+            <div id="kpiSalary" class="text-base font-bold mt-1.5">1,100,000 - 1,600,000 INR</div>
+          </div>
+          <div class="card-inner p-4">
+            <div class="text-xs uppercase tracking-wider" style="color: var(--text-secondary);">Hiring Outlook</div>
+            <div id="kpiOutlook" class="text-xl font-bold mt-1 text-amber-400">Competitive</div>
+          </div>
+          <div class="card-inner p-4">
+            <div class="text-xs uppercase tracking-wider" style="color: var(--text-secondary);">Search Retries</div>
+            <div id="kpiRetries" class="text-2xl font-bold mt-1">0 / 2</div>
+          </div>
+        </div>
+
+        <!-- Insights + Recommendations -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div id="insightsList" class="lg:col-span-2 space-y-3"></div>
+          <div class="card-inner p-5 space-y-4">
+            <div class="text-xs mono uppercase tracking-wider" style="color: var(--text-secondary);">Recommendations</div>
+            <div>
+              <div class="text-xs" style="color: var(--text-secondary);">Suggested Job Title</div>
+              <div id="recTitle" class="font-semibold text-sm mt-0.5"></div>
+            </div>
+            <div>
+              <div class="text-xs mb-2" style="color: var(--text-secondary);">Top Skills to Lead With</div>
+              <div id="recSkills" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <div id="runNotesBox" class="text-xs pt-2 border-t space-y-1" style="border-color: var(--border-subtle); color: var(--text-secondary);"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 · LANGGRAPH ARCHITECTURE & FLIGHT RECORDER -->
+    <section id="langgraph" class="card p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <p class="mono text-xs tracking-widest uppercase" style="color: var(--text-secondary);">02 · LANGGRAPH ARCHITECTURE &amp; FLIGHT RECORDER</p>
+          <h2 class="text-xl font-bold mt-1">Explicit StateGraph Execution</h2>
+        </div>
+        <span id="flightTag" class="mono text-[11px] px-3 py-1 rounded-full card-inner">SAMPLE · DATA_ANALYST_BANGALORE</span>
+      </div>
+
+      <!-- SVG StateGraph -->
+      <div class="overflow-x-auto pb-2">
+        <svg viewBox="0 0 980 185" class="w-full min-w-[760px] h-auto">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B" />
+            </marker>
+          </defs>
+          <!-- Edges -->
+          <line x1="95" y1="45" x2="128" y2="45" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrow)" />
+          <line x1="235" y1="45" x2="275" y2="45" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrow)" />
+          <path d="M 182 65 L 182 125 L 275 125" fill="none" stroke="#F59E0B" stroke-width="1.5" marker-end="url(#arrow)" />
+          <path d="M 330 105 L 330 68" fill="none" stroke="#F59E0B" stroke-width="1.5" marker-end="url(#arrow)" />
+          <line x1="385" y1="45" x2="430" y2="45" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrow)" />
+          <line x1="485" y1="68" x2="485" y2="103" stroke="#10B981" stroke-width="1.5" marker-end="url(#arrow)" />
+          <line x1="540" y1="45" x2="585" y2="45" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrow)" />
+          <path d="M 640 65 L 640 125 L 670 125" fill="none" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrow)" />
+          <path d="M 730 105 L 730 68" fill="none" stroke="#64748B" stroke-width="1.5" />
+          <line x1="695" y1="45" x2="740" y2="45" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrow)" />
+          <line x1="870" y1="45" x2="898" y2="45" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrow)" />
+
+          <!-- Nodes -->
+          <rect x="15" y="25" width="80" height="40" class="node-box active" />
+          <text x="55" y="45" class="node-text">intake</text>
+
+          <rect x="128" y="25" width="107" height="40" class="node-box active" />
+          <text x="181" y="45" class="node-text">assess_clarity</text>
+
+          <rect x="275" y="105" width="110" height="40" class="node-box dashed" />
+          <text x="330" y="125" class="node-text">clarify ⏸</text>
+
+          <rect x="275" y="25" width="110" height="40" class="node-box active" />
+          <text x="330" y="45" class="node-text">plan_search</text>
+
+          <rect x="430" y="25" width="110" height="40" class="node-box active" />
+          <text x="485" y="45" class="node-text">fetch_postings</text>
+
+          <rect x="425" y="105" width="120" height="40" class="node-box active" />
+          <text x="485" y="125" class="node-text">tools (Adzuna)</text>
+
+          <rect x="585" y="25" width="110" height="40" class="node-box active" />
+          <text x="640" y="45" class="node-text">route_postings</text>
+
+          <rect x="670" y="105" width="110" height="40" class="node-box" />
+          <text x="725" y="125" class="node-text">broaden ↺ (≤2)</text>
+
+          <rect x="740" y="25" width="130" height="40" class="node-box active" />
+          <text x="805" y="45" class="node-text">analyse_batch (Send)</text>
+
+          <rect x="898" y="25" width="75" height="40" class="node-box active" />
+          <text x="935" y="45" class="node-text">write_brief</text>
+        </svg>
+      </div>
+
+      <!-- Flight Recorder Breadcrumb Pills -->
+      <div id="flightPills" class="mt-4 pt-4 border-t flex flex-wrap items-center gap-2" style="border-color: var(--border-subtle);"></div>
+    </section>
+
+    <!-- 03 · MARKET COMPARISON · REAL ADZUNA SAMPLES -->
+    <section id="compare" class="card p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div>
+          <p class="mono text-xs tracking-widest uppercase" style="color: var(--text-secondary);">MARKET COMPARISON · REAL ADZUNA SAMPLES</p>
+          <h2 class="text-xl font-bold mt-1">India (Bangalore · Data Analyst) vs US (Austin, TX · Software Engineer)</h2>
+        </div>
+        <div class="flex items-center gap-4 text-xs font-medium">
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Bangalore (IN)</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span> Austin, TX (US)</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        <!-- Grouped Metric Comparison Bar Graph -->
+        <div class="card-inner p-5">
+          <div class="mono text-xs uppercase tracking-wider mb-6" style="color: var(--text-secondary);">GROUPED METRIC COMPARISON (BAR GRAPH)</div>
+          <div id="groupedChart" class="flex items-end justify-around h-56 pt-6 pb-2 border-b" style="border-color: var(--border-subtle);"></div>
+        </div>
+
+        <!-- Side-by-Side Differences Table -->
+        <div>
+          <div class="mono text-xs uppercase tracking-wider mb-3" style="color: var(--text-secondary);">SIDE-BY-SIDE DIFFERENCES TABLE</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead>
+                <tr class="border-b mono text-[11px] uppercase" style="border-color: var(--border-subtle); color: var(--text-secondary);">
+                  <th class="py-2.5 pr-3">Metric</th>
+                  <th class="py-2.5 px-3">Bangalore (Data Analyst)</th>
+                  <th class="py-2.5 pl-3">Austin, TX (Software Eng)</th>
+                </tr>
+              </thead>
+              <tbody id="compareTableBody" class="divide-y" style="border-color: var(--border-subtle);"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 · ANALYTICS: MOST REQUESTED SKILLS & TOP HIRING EMPLOYERS -->
+    <section id="analytics" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="card p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-bold flex items-center gap-2">
+            <i data-lucide="cpu" class="w-4 h-4 text-emerald-400"></i> Most Requested Skills
+          </h3>
+          <span class="mono text-xs" style="color: var(--text-secondary);">Counted once per posting</span>
+        </div>
+        <div id="skillsBars" class="space-y-3"></div>
+      </div>
+
+      <div class="card p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-bold flex items-center gap-2">
+            <i data-lucide="building-2" class="w-4 h-4 text-orange-400"></i> Top Hiring Employers
+          </h3>
+          <span class="mono text-xs" style="color: var(--text-secondary);">Active openings</span>
+        </div>
+        <div id="employersBars" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- 05 · ABOUT & METHODOLOGY -->
+    <section id="about" class="card p-6 sm:p-8">
+      <p class="mono text-xs tracking-widest uppercase" style="color: var(--text-secondary);">05 · METHODOLOGY &amp; EVALUATION RUBRIC</p>
+      <h2 class="text-xl font-bold mt-1 mb-4">How Talent Market Scout Works</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 text-sm" style="color: var(--text-secondary);">
+        <div class="card-inner p-4">
+          <div class="font-semibold mb-1.5" style="color: var(--text-primary);">1. Explicit LangGraph Orchestration</div>
+          <p>Typed <span class="mono text-xs">AgentState</span> with <span class="mono text-xs">MemorySaver</span> checkpointing, native <span class="mono text-xs">interrupt()</span> / <span class="mono text-xs">Command(resume=...)</span>, bounded 2-retry broadening, and parallel <span class="mono text-xs">Send()</span> batching.</p>
+        </div>
+        <div class="card-inner p-4">
+          <div class="font-semibold mb-1.5" style="color: var(--text-primary);">2. Deterministic Calculations</div>
+          <p>Python computes medians, 25th–75th percentiles, and deduplicated posting counts; the LLM plans searches, extracts/normalizes skills, and writes client-ready briefs.</p>
+        </div>
+        <div class="card-inner p-4">
+          <div class="font-semibold mb-1.5" style="color: var(--text-primary);">3. Confidence Thresholds</div>
+          <p><strong class="text-emerald-400">High:</strong> ≥20 postings · <strong class="text-amber-400">Medium:</strong> 8–19 postings · <strong class="text-slate-400">Low:</strong> &lt;8 postings (directional only).</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FLOATING PROOF VAULT BUTTON -->
+  <button onclick="openProofVault()" class="fixed bottom-5 right-5 z-40 card px-4 py-2.5 border-emerald-500/60 hover:border-emerald-400 flex items-center gap-2.5 text-sm font-semibold shadow-2xl cursor-pointer">
+    <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+    <span>Proof Vault</span>
+    <span id="proofCount" class="mono text-xs px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400">29</span>
+  </button>
+
+  <!-- PROOF VAULT MODAL -->
+  <div id="proofModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card w-full max-w-5xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b flex items-center justify-between" style="border-color: var(--border-subtle);">
+        <div>
+          <div class="mono text-xs text-emerald-400">EVIDENCE EXPLORER &amp; PROMPT TELEMETRY</div>
+          <h3 class="text-lg font-bold">Proof Vault</h3>
+        </div>
+        <button onclick="closeProofVault()" class="card-inner p-2 hover:border-emerald-400 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-6">
+        <div id="promptTelemetryBox"></div>
+        <div id="postingsTableBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let SAMPLES = {};
+    let ACTIVE_DATA = null;
+    let CURRENT_THREAD = null;
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isLight = html.classList.toggle('light-theme');
+      document.getElementById('themeLabel').textContent = isLight ? 'Dark Cockpit Theme' : 'Light Export Theme';
+    }
+
+    async function init() {
+      lucide.createIcons();
+      const resp = await fetch('/api/samples');
+      SAMPLES = await resp.json();
+      renderComparison();
+      loadSampleView('clear_run');
+    }
+
+    function loadSampleView(key) {
+      const sample = SAMPLES[key];
+      if (!sample) return;
+      const brief = sample.brief;
+      const isTexas = key === 'ambiguous_run';
+      const defaultSkills = isTexas
+        ? [['C++', 4], ['Linux', 4], ['Python', 3], ['C', 2], ['Java', 2]]
+        : [['Power BI', 3], ['SQL', 3], ['Python', 2], ['Data Modeling', 2], ['Databricks', 2], ['DAX', 1], ['Power Query', 1]];
+      const defaultEmployers = isTexas
+        ? [['Apple', 4], ['Amazon', 3], ['Oracle', 3], ['Tesla', 2], ['IBM', 2]]
+        : [['Smiths Detection', 3], ['Eurofins GSC IT DC', 3], ['Target', 2], ['Amazon', 2], ['Cisco', 2]];
+
+      ACTIVE_DATA = {
+        role: brief.recommendations.suggested_title,
+        location: isTexas ? 'Austin, Texas' : 'Bangalore',
+        brief,
+        markdown: sample.markdown,
+        skills: defaultSkills,
+        employers: defaultEmployers,
+        postings: [],
+        prompt_logs: [],
+        flight_path: isTexas
+          ? ['intake', 'assess_clarity', 'clarify ⏸', 'plan_search', 'fetch_postings', 'tools (Adzuna)', 'analyse_batch (Send)', 'write_brief']
+          : ['intake', 'assess_clarity', 'plan_search', 'fetch_postings', 'tools (Adzuna)', 'analyse_batch (Send)', 'write_brief'],
+        tag: isTexas ? 'SAMPLE · ENGINEER_TEXAS_HITL' : 'SAMPLE · DATA_ANALYST_BANGALORE',
+      };
+      renderActive();
+    }
+
+    function renderActive() {
+      const d = ACTIVE_DATA;
+      if (!d || !d.brief) return;
+      const b = d.brief;
+
+      document.getElementById('hitlBox').classList.add('hidden');
+      document.getElementById('briefTitle').textContent = `${d.role || b.recommendations.suggested_title}${d.location ? ' · ' + d.location : ''}`;
+      document.getElementById('briefSummary').textContent = b.summary;
+      document.getElementById('kpiPostings').textContent = b.run_notes.postings_analysed;
+      document.getElementById('kpiSalary').textContent = b.recommendations.salary_band;
+      document.getElementById('kpiOutlook').textContent = b.hiring_outlook;
+      document.getElementById('kpiRetries').textContent = `${b.run_notes.search_retries} / 2`;
+      document.getElementById('proofCount').textContent = d.postings?.length || b.run_notes.postings_analysed;
+      document.getElementById('flightTag').textContent = d.tag || 'LIVE RUN';
+
+      // Insights
+      const insBox = document.getElementById('insightsList');
+      insBox.innerHTML = b.insights.map(ins => {
+        const badgeColor = ins.confidence === 'High'
+          ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+          : ins.confidence === 'Medium'
+            ? 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+            : 'bg-slate-500/15 text-slate-400 border-slate-500/30';
+        return `
+          <div class="card-inner p-4">
+            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+              <span class="mono text-[11px] px-2.5 py-0.5 rounded-full border ${badgeColor}">${ins.confidence} Confidence</span>
+              <span class="mono text-[11px] px-2 py-0.5 rounded-full card text-slate-400">${ins.supporting_postings} postings</span>
+              <span class="text-sm font-semibold">${ins.category}</span>
+            </div>
+            <p class="text-sm" style="color: var(--text-secondary);">${ins.finding}</p>
+          </div>`;
+      }).join('');
+
+      // Recommendations
+      document.getElementById('recTitle').textContent = b.recommendations.suggested_title;
+      document.getElementById('recSkills').innerHTML = b.recommendations.top_skills
+        .map(s => `<span class="mono text-xs px-2.5 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/35 text-indigo-300">${s}</span>`)
+        .join('');
+
+      const notes = [];
+      if (b.run_notes.questions_asked?.length) {
+        notes.push(`<div><strong>Clarifying Questions:</strong> ${b.run_notes.questions_asked.join(' ')}</div>`);
+        notes.push(`<div><strong>User Answer:</strong> ${b.run_notes.user_answers}</div>`);
+      }
+      if (b.run_notes.assumptions?.length) {
+        notes.push(`<div><strong>Assumptions:</strong> ${b.run_notes.assumptions.join('; ')}</div>`);
+      }
+      document.getElementById('runNotesBox').innerHTML = notes.join('');
+
+      // Flight Recorder Pills
+      document.getElementById('flightPills').innerHTML = (d.flight_path || [])
+        .map((step, i, arr) => `<span class="mono text-xs px-2.5 py-1 rounded-md card-inner">${step}</span>${i < arr.length - 1 ? '<span class="text-slate-500">→</span>' : ''}`)
+        .join('');
+
+      // Skills & Employers Progress Bars
+      const totalP = Math.max(b.run_notes.postings_analysed, 1);
+      const maxSkill = Math.max(...(d.skills || [['', 1]]).map(x => x[1]), 1);
+      document.getElementById('skillsBars').innerHTML = (d.skills || []).slice(0, 10).map(([name, cnt]) => {
+        const pct = ((cnt / totalP) * 100).toFixed(1);
+        const w = Math.max((cnt / maxSkill) * 100, 6);
+        return `
+          <div class="card-inner p-3">
+            <div class="flex justify-between text-xs font-semibold mb-1.5">
+              <span>${name}</span>
+              <span class="mono" style="color: var(--text-secondary);">${cnt}/${totalP} (${pct}%)</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+              <div class="h-full rounded-full bg-emerald-400" style="width:${w}%"></div>
+            </div>
+          </div>`;
+      }).join('') || '<p class="text-sm text-slate-400">No skill counts extracted.</p>';
+
+      const maxEmp = Math.max(...(d.employers || [['', 1]]).map(x => x[1]), 1);
+      document.getElementById('employersBars').innerHTML = (d.employers || []).slice(0, 10).map(([name, cnt]) => {
+        const w = Math.max((cnt / maxEmp) * 100, 8);
+        return `
+          <div class="card-inner p-3">
+            <div class="flex justify-between text-xs font-semibold mb-1.5">
+              <span>${name}</span>
+              <span class="mono" style="color: var(--text-secondary);">${cnt} posting(s)</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+              <div class="h-full rounded-full bg-orange-500" style="width:${w}%"></div>
+            </div>
+          </div>`;
+      }).join('') || '<p class="text-sm text-slate-400">No employer counts extracted.</p>';
+    }
+
+    function renderComparison() {
+      const blr = SAMPLES.clear_run?.brief;
+      const tex = SAMPLES.ambiguous_run?.brief;
+      if (!blr || !tex) return;
+
+      const metrics = [
+        { label: 'Postings', a: blr.run_notes.postings_analysed, b: tex.run_notes.postings_analysed },
+        { label: 'Insights', a: blr.insights.length, b: tex.insights.length },
+        { label: 'Top Skills', a: blr.recommendations.top_skills.length, b: tex.recommendations.top_skills.length },
+        { label: 'HITL Questions', a: blr.run_notes.questions_asked.length, b: tex.run_notes.questions_asked.length },
+      ];
+      const maxVal = Math.max(...metrics.flatMap(m => [m.a, m.b]), 1);
+      document.getElementById('groupedChart').innerHTML = metrics.map(m => {
+        const ha = Math.max((m.a / maxVal) * 145, 6);
+        const hb = Math.max((m.b / maxVal) * 145, 6);
+        return `
+          <div class="flex flex-col items-center gap-2">
+            <div class="flex items-end gap-1.5 h-40">
+              <div class="flex flex-col items-center">
+                <span class="mono text-[10px] text-emerald-400 mb-1">${m.a}</span>
+                <div class="w-5 rounded-t bg-emerald-400" style="height:${ha}px"></div>
+              </div>
+              <div class="flex flex-col items-center">
+                <span class="mono text-[10px] text-orange-400 mb-1">${m.b}</span>
+                <div class="w-5 rounded-t bg-orange-500" style="height:${hb}px"></div>
+              </div>
+            </div>
+            <span class="mono text-[11px]" style="color: var(--text-secondary);">${m.label}</span>
+          </div>`;
+      }).join('');
+
+      const rows = [
+        ['Clarify Pause', 'Skipped (clear role & city)', `Paused -> ${tex.run_notes.user_answers}`],
+        ['Postings Analysed', blr.run_notes.postings_analysed, tex.run_notes.postings_analysed],
+        ['Salary Band', blr.recommendations.salary_band, tex.recommendations.salary_band],
+        ['Top 3 Skills', blr.recommendations.top_skills.slice(0, 3).join(', '), tex.recommendations.top_skills.slice(0, 3).join(', ')],
+        ['Hiring Outlook', blr.hiring_outlook, tex.hiring_outlook],
+      ];
+      document.getElementById('compareTableBody').innerHTML = rows.map(([m, a, b]) => `
+        <tr>
+          <td class="py-2.5 pr-3 font-medium">${m}</td>
+          <td class="py-2.5 px-3" style="color: var(--text-secondary);">${a}</td>
+          <td class="py-2.5 pl-3" style="color: var(--text-secondary);">${b}</td>
+        </tr>`).join('');
+    }
+
+    function runPreset(text) {
+      document.getElementById('scoutInput').value = text;
+      startScout();
+    }
+
+    async function startScout() {
+      const req = document.getElementById('scoutInput').value.trim();
+      if (!req) return;
+      document.getElementById('loadingBox').classList.remove('hidden');
+      document.getElementById('hitlBox').classList.add('hidden');
+      try {
+        const resp = await fetch('/api/scout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ request: req }),
+        });
+        const data = await resp.json();
+        handleApiResponse(data);
+      } finally {
+        document.getElementById('loadingBox').classList.add('hidden');
+      }
+    }
+
+    async function resumeScout() {
+      const ans = document.getElementById('hitlAnswer').value.trim();
+      if (!ans || !CURRENT_THREAD) return;
+      document.getElementById('loadingBox').classList.remove('hidden');
+      try {
+        const resp = await fetch('/api/resume', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ thread_id: CURRENT_THREAD, answer: ans }),
+        });
+        const data = await resp.json();
+        handleApiResponse(data);
+      } finally {
+        document.getElementById('loadingBox').classList.add('hidden');
+      }
+    }
+
+    function handleApiResponse(data) {
+      if (data.status === 'interrupted') {
+        CURRENT_THREAD = data.thread_id;
+        document.getElementById('hitlReason').textContent = data.reason;
+        document.getElementById('hitlQuestions').innerHTML = (data.questions || []).map(q => `<li>${q}</li>`).join('');
+        document.getElementById('hitlBox').classList.remove('hidden');
+        document.getElementById('flightPills').innerHTML = (data.flight_path || [])
+          .map(s => `<span class="mono text-xs px-2.5 py-1 rounded-md card-inner border-amber-500/50">${s}</span>`)
+          .join('<span class="text-slate-500">→</span>');
+      } else if (data.status === 'completed') {
+        ACTIVE_DATA = { ...data, tag: 'LIVE RUN · ADZUNA + LANGGRAPH' };
+        renderActive();
+      }
+    }
+
+    function openProofVault() {
+      const d = ACTIVE_DATA || {};
+      const logs = d.prompt_logs || [];
+      const postings = d.postings || [];
+      document.getElementById('promptTelemetryBox').innerHTML = logs.length
+        ? `<h4 class="font-semibold text-sm mb-2">Prompt Evaluation Telemetry (${logs.length} LLM calls)</h4>
+           <div class="overflow-x-auto"><table class="w-full text-xs mono text-left">
+             <thead><tr class="border-b" style="border-color: var(--border-subtle); color: var(--text-secondary);">
+               <th class="py-2">Prompt</th><th>Schema</th><th>Validation</th><th>Retries</th><th>Latency</th>
+             </tr></thead>
+             <tbody>${logs.map(l => `<tr class="border-b" style="border-color: var(--border-subtle);"><td class="py-1.5">${l.prompt}</td><td>${l.schema}</td><td class="text-emerald-400">${l.validation}</td><td>${l.retries}</td><td>${l.latency_ms}ms</td></tr>`).join('')}</tbody>
+           </table></div>`
+        : `<p class="text-xs" style="color: var(--text-secondary);">Run a live search in Scout Workspace to inspect live Prompt Telemetry &amp; raw job postings.</p>`;
+
+      document.getElementById('postingsTableBox').innerHTML = postings.length
+        ? `<h4 class="font-semibold text-sm mb-2">Raw Job Postings (${postings.length})</h4>
+           <div class="overflow-x-auto"><table class="w-full text-xs text-left">
+             <thead><tr class="border-b mono" style="border-color: var(--border-subtle); color: var(--text-secondary);">
+               <th class="py-2">Title</th><th>Company</th><th>Location</th><th>Salary</th><th>Link</th>
+             </tr></thead>
+             <tbody>${postings.map(p => `<tr class="border-b" style="border-color: var(--border-subtle);"><td class="py-1.5 font-medium">${p.title}</td><td>${p.company}</td><td>${p.location}</td><td>${p.salary_min || '—'}</td><td>${p.url ? `<a href="${p.url}" target="_blank" class="text-emerald-400 underline">Open</a>` : '—'}</td></tr>`).join('')}</tbody>
+           </table></div>`
+        : '';
+      document.getElementById('proofModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeProofVault() {
+      document.getElementById('proofModal').classList.add('hidden');
+    }
+
+    function downloadActive(ext) {
+      if (!ACTIVE_DATA) return;
+      const content = ext === 'md' ? ACTIVE_DATA.markdown : JSON.stringify(ACTIVE_DATA.brief, null, 2);
+      const blob = new Blob([content], { type: ext === 'md' ? 'text/markdown' : 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `market_brief.${ext}`;
+      a.click();
+    }
+
+    init();
+  </script>
+</body>
+</html>

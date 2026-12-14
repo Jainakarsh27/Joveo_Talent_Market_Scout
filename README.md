@@ -33,7 +33,13 @@ python cli.py "Data Analyst, Bangalore" --out samples/clear_run
 python cli.py "Engineer, Texas" --out samples/ambiguous_run
 ```
 
-### Web UI (Streamlit)
+### Web UI (FastAPI + Tailwind SPA — Recommended)
+```bash
+uvicorn server:app --host 0.0.0.0 --port 8501
+```
+Then open `http://localhost:8501`.
+
+### Alternative Streamlit UI
 ```bash
 streamlit run app.py
 ```
