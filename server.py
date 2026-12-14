@@ -11,7 +11,7 @@ from typing import Any
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from langgraph.types import Command
 from pydantic import BaseModel
@@ -203,3 +203,59 @@ def resume_scout(body: ResumeRequest):
     config = {"configurable": {"thread_id": body.thread_id}}
     res = GRAPH.invoke(Command(resume=body.answer.strip()), config=config)
     return _serialize_run(res, body.thread_id)
+
+
+NODE_LABELS = {
+    "intake": "01 · Parsing Hiring Request into Typed State",
+    "assess_clarity": "02 · Checking Request Clarity (Conditional Route)",
+    "clarify": "02b · Human-in-the-Loop Clarification Applied",
+    "plan_search": "03 · Generating Adaptive Search Plan",
+    "fetch_postings": "04 · Calling Adzuna Jobs API (@tool) & Deduplicating",
+    "broaden_search": "04b · Broadening Search Strategy (Retry Loop)",
+    "analyse_batch": "05 · Parallel Batch Analysis (LangGraph Send API)",
+    "write_brief": "06 · Synthesizing Pydantic Market Brief & Markdown",
+}
+
+
+def _sse_stream(input_obj: Any, thread_id: str):
+    config = {"configurable": {"thread_id": thread_id}}
+    yield f"data: {json.dumps({'type': 'start', 'thread_id': thread_id})}\n\n"
+    for chunk in GRAPH.stream(input_obj, config=config, stream_mode="updates"):
+        for node_name in chunk.keys():
+            if node_name == "__interrupt__":
+                continue
+            payload = {
+                "type": "node",
+                "node": node_name,
+                "label": NODE_LABELS.get(node_name, node_name),
+            }
+            yield f"data: {json.dumps(payload)}\n\n"
+
+    # Inspect final checkpointed state
+    state_snap = GRAPH.get_state(config)
+    vals = dict(state_snap.values)
+    if state_snap.tasks and any(t.interrupts for t in state_snap.tasks):
+        intr = [t.interrupts[0] for t in state_snap.tasks if t.interrupts][0]
+        vals["__interrupt__"] = [intr]
+    final_payload = _serialize_run(vals, thread_id)
+    final_payload["type"] = "final"
+    yield f"data: {json.dumps(final_payload)}\n\n"
+
+
+@app.post("/api/scout/stream")
+def start_scout_stream(body: ScoutRequest):
+    if not body.request.strip():
+        raise HTTPException(status_code=400, detail="Hiring request cannot be empty.")
+    thread_id = str(uuid.uuid4())
+    return StreamingResponse(
+        _sse_stream({"raw_request": body.request.strip()}, thread_id),
+        media_type="text/event-stream",
+    )
+
+
+@app.post("/api/resume/stream")
+def resume_scout_stream(body: ResumeRequest):
+    return StreamingResponse(
+        _sse_stream(Command(resume=body.answer.strip()), body.thread_id),
+        media_type="text/event-stream",
+    )

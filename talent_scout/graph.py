@@ -83,10 +83,14 @@ def assess_clarity_node(state: AgentState) -> dict[str, Any]:
     clarity = _structured_call(
         ClarityAssessment,
         "You are a Customer Success Manager's hiring intake assistant. "
-        "Determine if the role AND location are specific enough to run a targeted job market search. "
-        "Examples of AMBIGUOUS requests: 'Engineer, Texas' (what kind of engineer? whole state or a city?), "
-        "'Manager, US' (what domain? which city/remote?). "
-        "Examples of CLEAR requests: 'Data Analyst, Bangalore', 'Senior Python Backend Engineer, Austin TX'. "
+        "Determine if the role AND location are specific enough to run a useful job market search. "
+        "Mark is_clear=True whenever BOTH a recognizable job function/title (e.g. 'Data Analyst', "
+        "'Full Stack Developer', 'full stack', 'Product Manager', 'Sales Rep') AND a specific city/remote "
+        "(e.g. 'Bangalore', 'Mumbai', 'Austin, TX', 'London', 'Remote') are present — do NOT ask "
+        "nitpicky questions about tech stack or seniority if the role+city are already searchable. "
+        "Mark is_clear=False ONLY when the role is genuinely ambiguous across unrelated fields "
+        "(e.g. 'Engineer' could be software/civil/mechanical, 'Manager', 'Analyst' with no domain) "
+        "OR the location is too broad (e.g. an entire state like 'Texas' or country like 'US'). "
         "If ambiguous, ask 1-3 short, targeted clarifying questions.",
         f"Role: {req.role}\nLocation: {req.location}\nSeniority: {req.seniority}\nWork mode: {req.work_mode}",
     )
