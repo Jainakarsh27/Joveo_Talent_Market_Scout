@@ -49,6 +49,22 @@ streamlit run app.py
 pytest
 ```
 
+## Sample Runs & Visual Previews
+
+| Sample Run | Flow Type | Postings Analysed | Median / Salary Band | Hiring Outlook |
+| :--- | :--- | :---: | :--- | :--- |
+| `samples/clear_run` | Clear (`Data Analyst, Bangalore`) | 29 | 1,450,000–1,600,000 INR/yr | Competitive |
+| `samples/ambiguous_run` | Ambiguous HITL (`Engineer, Texas` → `Software Engineer, Austin, TX`) | 30 | $126,806–$200,000 USD/yr | Competitive |
+
+### Clear Run Preview (`Data Analyst, Bangalore`)
+![Clear Run Brief](docs/images/bangalore_brief.png)
+
+### Human-in-the-Loop Pause & Resume (`Engineer, Texas`)
+![Texas HITL Resume](docs/images/texas_hitl.png)
+
+### Side-by-Side Market Comparison
+![Compare Markets](docs/images/compare_markets.png)
+
 ## Known Limitations
 - **Salary normalization**: Without Adzuna keys, fallback APIs (Arbeitnow/Remotive) rarely include structured salary fields, resulting in lower compensation confidence.
 - **In-memory checkpointing**: Uses `MemorySaver`, so paused threads do not persist across process restarts.
